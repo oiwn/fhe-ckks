@@ -104,3 +104,38 @@ mod tests {
         let _ = generate_primes(4, 10, 2);
     }
 }
+
+/// Kani proof harnesses: run with `cargo kani`.
+#[cfg(kani)]
+mod verification {
+    use super::*;
+
+    /// Small primes: the CRT result has the right residue in each channel.
+    #[kani::proof]
+    #[kani::unwind(16)]
+    fn crt_reconstruct_small_primes_is_correct() {
+        let primes = [17u64, 97];
+        let residues: [u64; 2] = kani::any();
+        kani::assume(residues[0] < primes[0] && residues[1] < primes[1]);
+
+        let value = crt_reconstruct(&residues, &primes);
+
+        assert!(value < primes[0] * primes[1]);
+        assert_eq!(value % primes[0], residues[0]);
+        assert_eq!(value % primes[1], residues[1]);
+    }
+
+    /// The overflow finding: with a 22-bit and a 23-bit prime (product about
+    /// 2^45, far below `u64::MAX`), `residue * partial_product * inverse`
+    /// already overflows `u64`. Flip to a normal proof once fixed (`7oid`).
+    #[kani::proof]
+    #[kani::unwind(64)]
+    #[kani::should_panic]
+    fn crt_reconstruct_overflows_with_22_bit_primes() {
+        let primes = [4_194_301u64, 8_388_593]; // 2^22 - 3, 2^23 - 15
+        let residues: [u64; 2] = kani::any();
+        kani::assume(residues[0] < primes[0] && residues[1] < primes[1]);
+
+        let _ = crt_reconstruct(&residues, &primes);
+    }
+}

@@ -10,9 +10,15 @@ Committed future direction, in rough priority order. Promote items here from `id
 - **M2.5 publication cleanup** — remove dead code, golden vectors and unused deps; `foo.rs` + `foo/` module layout (`math`, `rings/backends`, `ckks`); level context chain; dissolve `pipeline.rs` into composable ops (fhe.rs / tfhe-rs style); one ring backend trait with the scheme generic over it (`specs/overview.md` Target architecture); logging with `tracing`; audit comments, public API and docs so the code reads as written on purpose. No optimizations. Tasks 0005-0012, then audit tasks.
 - **M2.6 reference backend** — second backend on `crypto-bigint`: one big modulus Q, schoolbook negacyclic mul, `round(c / q_last)` rescale; runs the same scheme tests at toy N as a correctness oracle for `rns_ntt`.
 
+## Releases
+
+- **v0.2.0** — formal verification setup: Rust `1.100`, Kani and Creusot proofs on modular arithmetic, the `crt_reconstruct` fix.
+- **v0.2.x** — patch releases: basic Google-indexable website, card dataset and similarity-search research. Track [version02](tracks/version02.md).
+- **v0.3** — encrypted similarity search over cards plus the interactive wasm card demo on the site. Track [version03](tracks/version03.md); research input [similarity-search.md](research/similarity-search.md).
+
 ## Later
 
-- **M3 browser demo** — follows `specs/demo.md` Phases B–D:
+- **M3 browser demo** (now carried by the v0.3 card demo) — follows `specs/demo.md` Phases B–D:
   - serde/postcard for `RnsPoly`, `Ciphertext`, `Plaintext`, keys; `RnsBasis` rebuilt from the prime list so polys share one `Arc` after load; round-trip test.
   - wasm build: getrandom wasm backend; `cargo build --target wasm32-unknown-unknown` green.
   - wasm spike with timings, then the Leptos UI.

@@ -35,6 +35,8 @@ Active cleanup task0037: review every repository-owned file with the operator, m
 
 ## Next
 
+**Decided 2026-12-11:** formal verification uses **Creusot + Kani**; toolchain moves to Rust **`1.100`**. Release 0.2.0 = verification setup; `brix`, `yihu`, `rvni` done, next `7oid`.
+
 Next: 0055 (encrypted linear regression) drafted for review; unblock and resume 0037 (file review; roadmap item: move `recurrence.rs` out of the library). Bench results: `specs/benchmarks.md`. Research: 0023/0024/0025, `specs/research/large-degree-bootstrap.md`.
 
 Other drafts 0015-0022 (wasm, debug tooling, operation benchmarks, SIMD, GPU, Apple NPU, reference backend) wait for operator review; the `tracing` candidate moved to 0017. Side task 0013 (educational Sage scripts) remains independent.

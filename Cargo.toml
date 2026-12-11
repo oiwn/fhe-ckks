@@ -1,6 +1,6 @@
 [package]
 name = "toy-heaan-ckks"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 # Bench targets are listed below; `benches/common.rs` is a shared module.
 autobenches = false
@@ -23,7 +23,14 @@ tracing = "0.1"
 # Planned: the M2.6 reference backend (one big modulus).
 crypto-bigint = { version = "0.7.6", features = ["alloc"] }
 num-bigint = "0.4.6"
+# Creusot contracts (`#[requires]`/`#[ensures]`); erased on normal rustc,
+# checked by `cargo creusot`. LGPL-2.1-or-later (operator, 2026-12-11).
+creusot-std = { version = "0.16.0", default-features = false }
 num-traits = "0.2.19"
+
+[lints.rust]
+# `cargo kani` sets `cfg(kani)`; proof harnesses live behind it.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
 
 [dev-dependencies]
 approx = "0.5"

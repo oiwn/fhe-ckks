@@ -1,0 +1,4 @@
+{
+  "profile": [],
+  "proofs": { "Coma": { "vc_cancel_le": { "prover": "z3", "time": 0.017 } } }
+}

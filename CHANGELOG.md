@@ -9,6 +9,26 @@ Completed tasks, newest entry at the top, dated. `specdev task done` adds an ent
 - files touched / decisions locked
 -->
 
+## 2026-12-11 — Creusot contracts for modular arithmetic
+
+- Proved `add_mod`, `sub_mod` and `mul_shoup` with Creusot (one trusted shift fact proven by Kani); the `mul_shoup` argument lives as integer lemmas in `src/math/modular/proofs.rs`, the function body keeps only its contract and one ghost call; added `just verify` and a tag-push verification workflow.
+- Task `rvni`; source: operator 2026-12-11
+
+## 2026-12-11 — Kani harnesses for modular arithmetic
+
+- Added Kani proofs for modular add/sub and CRT reconstruction; found the `sub_mod` overflow limit and confirmed the `crt_reconstruct` overflow.
+- Task `yihu`; source: operator 2026-12-11
+
+## 2026-12-11 — Rust 1.100 toolchain
+
+- Moved the project toolchain to Rust 1.100 (local pin and CI).
+- Task `brix`; source: operator 2026-12-11
+
+## 2026-12-11 — Formal verification framework pick
+
+- Picked Creusot + Kani for formal verification after a desk review of Rust verifiers; ranked proof targets in `specs/research/formal-verification.md`.
+- Task `h4hx`; source: operator 2026-12-11
+
 ## 2026-11-09 — example narration
 
 - Every example reworked to the `educational-examples` skill (narrated, colored, self-checking, ASCII only), with new `narrate.rs` helpers (`confirm`, `table`, `elapsed`) and a fix for `sqrt_chebyshev_plain`'s NaN interval.

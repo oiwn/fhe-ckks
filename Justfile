@@ -20,3 +20,18 @@ copy-test:
 
 lines:
     tokei
+
+# Functions with Creusot contracts, as `cargo creusot` patterns.
+creusot-targets := "'modular/add_mod' 'modular/sub_mod' 'modular/mul_shoup' 'modular/proofs/*'"
+
+# Kani proof harnesses (`#[cfg(kani)]` modules)
+verify-kani:
+    cargo kani --output-format terse
+
+# Creusot proofs, run from the standalone verify crate
+# (CI passes `--replay` to check the committed proof certificates only)
+verify-creusot *flags:
+    cd verification/creusot && cargo creusot {{flags}} {{creusot-targets}}
+
+# All formal verification: Kani, then Creusot
+verify: verify-kani verify-creusot
