@@ -1,0 +1,24 @@
+<div class="backdrop" aria-hidden="true">
+  <div class="backdrop__grid"></div>
+  <div class="backdrop__voronoi"></div>
+
+  <div
+    class="ring"
+    style="--n: {{ config.extra.ring_meridians }}; --m: {{ config.extra.ring_roots }}"
+  >
+    <div class="ring__body">
+      {% for i in range(end=config.extra.ring_meridians) %}
+        <i class="ring__meridian" style="--i: {{ i }}"></i>
+      {% endfor %}
+      <i class="ring__lat ring__lat--inner"></i>
+      <i class="ring__lat ring__lat--mid"></i>
+      <i class="ring__lat ring__lat--outer"></i>
+      {% for k in range(end=config.extra.ring_roots) %}
+        <i class="ring__root" style="--k: {{ k }}"></i>
+      {% endfor %}
+    </div>
+    <span class="ring__caption">Z_q[X]/(X^N+1)</span>
+  </div>
+
+  <div class="backdrop__grain"></div>
+</div>

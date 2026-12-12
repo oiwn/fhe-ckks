@@ -1,0 +1,320 @@
+// =============================================================
+//  Ring figure: a wireframe torus for Z_q[X]/(X^N+1) in the
+//  right background, plus the backdrop's parallax and grain.
+//  Knobs live in _palette.scss.
+//
+//  The torus is pure CSS 3D: 24 meridian circles (each contains
+//  the vertical axis, its center sits at radius R) trace the
+//  surface; three flat latitude circles close the wireframe and
+//  16 amber dots on the outer equator mark the roots of unity.
+//  Every motion runs only under `prefers-reduced-motion:
+//  no-preference`, so the reduced state is a still mid-tilt ring.
+// =============================================================
+
+// Registered custom properties so the browser can animate them
+// (an unregistered custom property just jumps). --tilt is set on
+// `.ring` by the scroll animation and inherited by `.ring__body`;
+// --spin loops on `.ring__body` itself.
+@property --tilt {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: ($ring-tilt-start + $ring-tilt-end) * 0.5;
+}
+
+@property --spin {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+// Sway: a turn about its own axis barely shows on a torus (it looks
+// the same from every side), so it also rolls and pitches slowly,
+// with two unrelated periods, like an object drifting in space.
+@property --roll {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --pitch {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+// ---- The figure ----
+// Outer diameter = 2 (R + r) = 0.96 * size, so it fits the box.
+.ring {
+  --size: #{$ring-size};
+  --major: calc(var(--size) * 0.32); // R: ring radius
+  --minor: calc(var(--size) * 0.16); // r: tube radius
+
+  position: absolute;
+  top: 12vh;
+  right: -8vw;
+  width: var(--size);
+  height: var(--size);
+  perspective: 1200px;
+  // Fade the left edge into the page; the right half stays legible.
+  mask-image: linear-gradient(90deg, transparent, #000 38%);
+
+  @if not $ring-enabled {
+    display: none;
+  }
+}
+
+.ring__body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform:
+    rotateZ(var(--roll))
+    rotateX(calc(var(--tilt) + var(--pitch)))
+    rotateY(var(--spin));
+  will-change: transform;
+}
+
+// A meridian: a circle whose plane contains the vertical axis,
+// pushed out by R. 24 of them at 15deg steps draw the torus.
+.ring__meridian {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--minor);
+  height: var(--minor);
+  margin: calc(var(--minor) * -0.5) 0 0 calc(var(--minor) * -0.5);
+  border: 1px solid rgba($accent, $ring-alpha);
+  border-radius: 50%;
+  transform:
+    rotateY(calc(var(--i) * 360deg / var(--n)))
+    translateX(var(--major));
+}
+
+// Latitudes: flat circles of the inner, middle and outer radius.
+.ring__lat {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px solid rgba($accent, $ring-alpha);
+  border-radius: 50%;
+  transform: rotateX(90deg);
+
+  &--inner {
+    width: calc((var(--major) - var(--minor)) * 2);
+    height: calc((var(--major) - var(--minor)) * 2);
+    margin:
+      calc((var(--major) - var(--minor)) * -1) 0 0
+      calc((var(--major) - var(--minor)) * -1);
+  }
+
+  &--mid {
+    width: calc(var(--major) * 2);
+    height: calc(var(--major) * 2);
+    margin: calc(var(--major) * -1) 0 0 calc(var(--major) * -1);
+  }
+
+  &--outer {
+    width: calc((var(--major) + var(--minor)) * 2);
+    height: calc((var(--major) + var(--minor)) * 2);
+    margin:
+      calc((var(--major) + var(--minor)) * -1) 0 0
+      calc((var(--major) + var(--minor)) * -1);
+  }
+}
+
+// Roots of unity: amber dots on the outer equator, one per slot.
+// They keep facing the viewer (no extra rotateY) so they read as
+// dots rather than edge-on slivers.
+.ring__root {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.34rem;
+  height: 0.34rem;
+  margin: -0.17rem 0 0 -0.17rem;
+  border-radius: 50%;
+  background: rgba($accent-3, $ring-roots-alpha);
+  box-shadow: 0 0 0.4rem rgba($accent-3, $ring-roots-alpha * 0.5);
+  transform:
+    rotateY(calc(var(--k) * 360deg / var(--m)))
+    translateX(calc(var(--major) + var(--minor)));
+}
+
+// Inside the figure's box: the mask clips anything painted below.
+.ring__caption {
+  position: absolute;
+  // The tilted torus projects into the middle of its box; keep the
+  // caption just under the drawn ring, not at the box's bottom edge.
+  bottom: 14%;
+  left: 50%;
+  color: $dim;
+  font-family: $font-mono;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+// ---- Voronoi texture ----
+// A generated seamless tile (site/tools/voronoi.mjs) of glowing cell
+// edges, strongest around the figure and fading toward the text.
+.backdrop__voronoi {
+  position: absolute;
+  inset: 0 0 -30vh;
+  background: url("img/voronoi.svg") 0 0 / #{$voronoi-size} repeat;
+  opacity: $voronoi-alpha;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(
+    ellipse 70% 80% at 85% 30%,
+    #000,
+    rgba(#000, 0.35) 70%
+  );
+
+  @if not $voronoi-enabled {
+    display: none;
+  }
+}
+
+// ---- Film grain ----
+// A tiled feTurbulence noise, blended over the whole backdrop.
+.backdrop__grain {
+  position: absolute;
+  inset: -50%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+
+  @if $grain-enabled {
+    opacity: $grain-opacity;
+  } @else {
+    display: none;
+  }
+}
+
+// ---- Responsive: keep the figure behind the top of the page ----
+@media (max-width: 48rem) {
+  .ring {
+    --size: 70vw;
+    top: 8vh;
+    right: auto;
+    left: 50%;
+    margin-left: -35vw;
+    opacity: 0.55;
+  }
+
+  // Centered behind the hero, the caption would sit on its text.
+  .ring__caption { display: none; }
+}
+
+@media (max-width: 40rem) {
+  .ring__lat,
+  .ring__root {
+    display: none;
+  }
+}
+
+// ---- Motion (opt-in only) ----
+@media (prefers-reduced-motion: no-preference) {
+  .ring__body {
+    animation: ring-spin $ring-spin-duration linear infinite;
+
+    @if $ring-sway-enabled {
+      animation:
+        ring-spin $ring-spin-duration linear infinite,
+        ring-roll $ring-roll-duration ease-in-out infinite alternate,
+        ring-pitch $ring-pitch-duration ease-in-out infinite alternate;
+    }
+  }
+
+  .backdrop__voronoi {
+    animation: voronoi-pulse $voronoi-pulse-duration ease-in-out infinite
+      alternate;
+  }
+
+  .backdrop__grain {
+    animation: grain-jitter $grain-duration steps(6) infinite;
+  }
+
+  // Scroll-driven parallax, where the browser supports it. The
+  // `animation-timeline` lines must follow the shorthand, which
+  // resets it to `auto`.
+  @supports (animation-timeline: scroll()) {
+    @if $parallax-enabled {
+      .ring {
+        animation: ring-parallax linear both;
+        animation-timeline: scroll(root);
+      }
+
+      .backdrop__grid {
+        animation:
+          grid-drift $grid-drift-duration linear infinite,
+          grid-parallax linear both;
+        animation-timeline: auto, scroll(root);
+      }
+
+      .backdrop__voronoi {
+        animation:
+          voronoi-pulse $voronoi-pulse-duration ease-in-out infinite
+            alternate,
+          voronoi-parallax linear both;
+        animation-timeline: auto, scroll(root);
+      }
+
+      .hex-stream {
+        animation: hex-parallax linear both;
+        animation-timeline: view();
+        animation-range: exit;
+      }
+    }
+  }
+}
+
+@keyframes ring-spin {
+  to { --spin: 360deg; }
+}
+
+@keyframes ring-roll {
+  from { --roll: #{-$ring-roll}; }
+  to { --roll: #{$ring-roll}; }
+}
+
+@keyframes ring-pitch {
+  from { --pitch: #{-$ring-pitch}; }
+  to { --pitch: #{$ring-pitch}; }
+}
+
+@keyframes voronoi-pulse {
+  from { opacity: $voronoi-alpha * 0.6; }
+  to { opacity: $voronoi-alpha; }
+}
+
+@keyframes voronoi-parallax {
+  to { transform: translateY($parallax-voronoi); }
+}
+
+@keyframes ring-parallax {
+  from {
+    transform: translateY(0);
+    --tilt: #{$ring-tilt-start};
+  }
+
+  to {
+    transform: translateY($parallax-figure);
+    --tilt: #{$ring-tilt-end};
+  }
+}
+
+@keyframes grid-parallax {
+  to { transform: translateY($parallax-grid); }
+}
+
+@keyframes hex-parallax {
+  to { transform: translateY($parallax-hex); }
+}
+
+// Noise is random, so the jump back to the start is invisible.
+@keyframes grain-jitter {
+  to { transform: translate(-4%, 4%); }
+}

@@ -24,6 +24,12 @@ ckks = [
   "**Security from lattices.** A ciphertext is indistinguishable from random under the Ring Learning With Errors (RLWE) assumption, a lattice problem believed hard even for quantum computers.",
 ]
 
+[extra.manifesto]
+text = "Privacy is necessary for an open society in the electronic age."
+author = "Eric Hughes"
+source = "A Cypherpunk's Manifesto (1993)"
+url = "https://www.activism.net/cypherpunk/manifesto.html"
+
 [[extra.references]]
 title = "Homomorphic Encryption for Arithmetic of Approximate Numbers"
 note = "Cheon, Kim, Kim, Song (ASIACRYPT 2017): the original CKKS paper"

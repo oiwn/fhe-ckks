@@ -5,12 +5,25 @@
 //  still and fully readable.
 // =============================================================
 
-// Drifting background grid.
-body {
+// Fixed backdrop behind the page (templates/partials/backdrop.html):
+// grid, ring figure and grain, each its own layer so each can move
+// at its own parallax depth. Content sits above it (main.scss).
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+// Drifting background grid. Taller than the viewport so the
+// parallax shift never shows its edge.
+.backdrop__grid {
+  position: absolute;
+  inset: 0 0 -20vh;
   background:
     linear-gradient(rgba($accent, $grid-alpha) 1px, transparent 1px),
-    linear-gradient(90deg, rgba($accent, $grid-alpha) 1px, transparent 1px),
-    transparent;
+    linear-gradient(90deg, rgba($accent, $grid-alpha) 1px, transparent 1px);
   background-size: $grid-size $grid-size;
 }
 
@@ -81,7 +94,9 @@ body::after {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  body { animation: grid-drift $grid-drift-duration linear infinite; }
+  .backdrop__grid {
+    animation: grid-drift $grid-drift-duration linear infinite;
+  }
   body::before { animation: sweep $sweep-duration linear infinite; }
   body::after {
     animation: scanline-drift $scanline-drift-duration linear infinite;
