@@ -9,6 +9,11 @@ Completed tasks, newest entry at the top, dated. `specdev task done` adds an ent
 - files touched / decisions locked
 -->
 
+## 2026-12-12 — Fix crt_reconstruct overflow
+
+- Fixed the `crt_reconstruct` overflow and unified `mod_inverse` (exact for all `u64` moduli); Kani proves no overflow for large primes.
+- Task `7oid`; source: operator 2026-12-11
+
 ## 2026-12-11 — Creusot contracts for modular arithmetic
 
 - Proved `add_mod`, `sub_mod` and `mul_shoup` with Creusot (one trusted shift fact proven by Kani); the `mul_shoup` argument lives as integer lemmas in `src/math/modular/proofs.rs`, the function body keeps only its contract and one ghost call; added `just verify` and a tag-push verification workflow.

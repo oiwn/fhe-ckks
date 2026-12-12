@@ -35,3 +35,16 @@ verify-creusot *flags:
 
 # All formal verification: Kani, then Creusot
 verify: verify-kani verify-creusot
+
+# Project website (Zola, compiles site/sass itself) with live reload:
+# `just site-serve` (port 1111) or `just site-serve 8080`
+site-serve port="1111":
+    cd site && zola serve --port {{port}}
+
+# Build the website into site/public (what the Pages workflow deploys)
+site-build:
+    cd site && zola build
+
+# Check the website's internal links
+site-check:
+    cd site && zola check --skip-external-links

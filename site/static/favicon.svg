@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#04070d"/>
+  <rect x="4" y="4" width="56" height="56" rx="9" fill="none" stroke="#34e7ff" stroke-width="3"/>
+  <text x="32" y="42" font-family="Menlo, monospace" font-size="26" font-weight="700"
+        text-anchor="middle" fill="#34e7ff">ck</text>
+</svg>

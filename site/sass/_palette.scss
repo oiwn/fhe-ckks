@@ -1,0 +1,68 @@
+// =============================================================
+//  Palette and effect knobs: the single source of truth.
+//  Change a token here and every glow, tint and border derived
+//  from it follows. Other partials hold no raw colors.
+// =============================================================
+
+// ---- Surfaces ----
+$bg: #04070d; // page background
+$panel: #0a111b; // card background
+$panel-strong: #101c2a; // card background on hover
+$border: #17324a; // hairline border
+$border-strong: #3a7bd5; // hover / focus border
+$wash: #0d2240; // glow wash behind the header
+$code-bg: #050a12; // code block background
+
+// ---- Text ----
+$text: #dbe8ff; // primary text
+$muted: #93a7c4; // body copy
+$dim: #5d6f8a; // meta, labels
+
+// ---- Accents ----
+$accent: #34e7ff; // primary neon (cyan)
+$accent-hover: #7af0ff;
+$accent-2: #b67cff; // secondary neon (violet), ciphertext hex
+$accent-3: #ffb547; // amber: inline code, badges
+
+// ---- Type ----
+$font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter,
+  sans-serif;
+$font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+$radius: 0.4rem;
+$content-width: 68rem;
+
+// ---- Effect knobs ----
+$glow-blur: 0.7rem;
+$glow-alpha: 0.5;
+$grid-alpha: 0.035; // background grid line strength
+$grid-size: 40px;
+$scanline-color: #000;
+$scanline-alpha: 0.16; // darkness of each scanline
+$scanline-opacity: 0.35; // overall scanline strength (0 = off)
+$sweep-alpha: 0.07; // brightness of the descending scan band
+
+// ---- Animation knobs ----
+$sweep-duration: 7s;
+$grid-drift-duration: 24s;
+$scanline-drift-duration: 8s;
+$flicker-duration: 5s;
+$typewriter-duration: 3.2s;
+$fade-in-duration: 0.7s;
+
+// ---- Bridge: tokens as CSS custom properties ----
+:root {
+  color-scheme: dark;
+  --bg: #{$bg};
+  --panel: #{$panel};
+  --panel-strong: #{$panel-strong};
+  --border: #{$border};
+  --border-strong: #{$border-strong};
+  --text: #{$text};
+  --muted: #{$muted};
+  --dim: #{$dim};
+  --accent: #{$accent};
+  --accent-2: #{$accent-2};
+  --accent-3: #{$accent-3};
+  --glow: 0 0 #{$glow-blur} #{rgba($accent, $glow-alpha)};
+  --glow-2: 0 0 #{$glow-blur} #{rgba($accent-2, $glow-alpha)};
+}

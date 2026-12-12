@@ -1,4 +1,5 @@
-use super::basis::{NttTable, RnsBasis, ShoupFactors, mod_inverse, reverse_bits};
+use super::basis::{NttTable, RnsBasis, ShoupFactors, reverse_bits};
+use crate::math::mod_inverse;
 use crate::{
     math::{
         modular::{add_mod, mul_mod, mul_shoup, pow_mod, shoup_companion, sub_mod},

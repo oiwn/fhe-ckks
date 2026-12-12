@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+{%- set extra = section.extra -%}
+<section class="hero">
+  <div class="hex-stream" aria-hidden="true"><div class="hex-stream__inner" data-hex-stream></div></div>
+  <div class="hero__content">
+    <span class="badge">Experimental / Educational</span>
+    <h1 class="glow flicker">Toy HEAAN-CKKS</h1>
+    <p class="hero__tagline">{{ extra.tagline }}</p>
+    <p class="hero__pipeline">
+      <span class="sr-only">{{ extra.pipeline }}</span>
+      <span class="typewriter" style="--chars: {{ extra.pipeline | length }}" aria-hidden="true">{{ extra.pipeline }}</span>
+    </p>
+    <div class="flex flex-wrap gap-3 mt-8">
+      <a class="button button--primary" href="{{ get_url(path='@/getting-started.md') | safe }}">Get started</a>
+      <a class="button" href="{{ config.extra.repo_url }}">GitHub</a>
+      <a class="button" href="{{ config.extra.docs_url }}">API docs</a>
+    </div>
+  </div>
+</section>
+
+<section class="prose reveal">
+  <h2>What it is</h2>
+  {{ section.content | safe }}
+</section>
+
+<section class="reveal">
+  <h2>What is CKKS</h2>
+  <p class="prose">CKKS (Cheon-Kim-Kim-Song, 2017), also called HEAAN, is a fully homomorphic encryption scheme for <strong>approximate arithmetic</strong>: it lets a server add and multiply encrypted real numbers without ever seeing them, which makes it the scheme of choice for encrypted statistics and machine learning.</p>
+  <div class="grid grid-auto gap-4 mt-6">
+    {%- for point in extra.ckks %}
+    <div class="card"><p>{{ point | markdown(inline=true) | safe }}</p></div>
+    {%- endfor %}
+  </div>
+</section>
+
+<section class="reveal">
+  <h2>References</h2>
+  <ul class="references">
+    {%- for ref in extra.references %}
+    <li>
+      <a href="{{ ref.url }}">{{ ref.title }}</a>
+      <span class="dim text-sm">{{ ref.note }}</span>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+
+<section class="reveal">
+  <h2>What works</h2>
+  <ul class="checklist">
+    {%- for item in extra.works %}
+    <li>{{ item }}</li>
+    {%- endfor %}
+  </ul>
+</section>
+
+<section>
+  <h2 class="reveal">Key decisions</h2>
+  <div class="grid grid-auto gap-4">
+    {%- for decision in extra.decisions %}
+    <article class="card reveal">
+      <h3>{{ decision.title }}</h3>
+      <p>{{ decision.text | markdown(inline=true) | safe }}</p>
+    </article>
+    {%- endfor %}
+  </div>
+</section>
+{% endblock %}

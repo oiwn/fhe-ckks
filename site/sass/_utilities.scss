@@ -1,0 +1,50 @@
+// =============================================================
+//  Small Tailwind-style helpers, generated from token scales.
+//  Kept deliberately short: add a class here only when a
+//  template needs it twice.
+// =============================================================
+
+$space-scale: (
+  0: 0,
+  1: 0.25rem,
+  2: 0.5rem,
+  3: 0.75rem,
+  4: 1rem,
+  6: 1.5rem,
+  8: 2rem,
+  12: 3rem,
+  16: 4rem,
+);
+
+@each $key, $value in $space-scale {
+  .gap-#{$key} { gap: $value; }
+  .mt-#{$key} { margin-top: $value; }
+  .mb-#{$key} { margin-bottom: $value; }
+  .py-#{$key} { padding-top: $value; padding-bottom: $value; }
+}
+
+.flex { display: flex; }
+.flex-wrap { flex-wrap: wrap; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.grid { display: grid; }
+
+.grid-auto {
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+
+.text-sm { font-size: 0.875rem; }
+.text-lg { font-size: 1.125rem; }
+.mono { font-family: $font-mono; }
+.muted { color: var(--muted); }
+.dim { color: var(--dim); }
+.accent { color: var(--accent); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

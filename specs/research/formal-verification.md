@@ -94,6 +94,7 @@ Ordered from first proof to hardest. Each target names its property.
 - **`add_mod_overflows_above_2_63`, `sub_mod_overflows_above_2_63`:** `should_panic` harnesses showing the overflow above the limit.
 - **`crt_reconstruct_small_primes_is_correct`:** proven for primes 17 and 97, in 1 s.
 - **`crt_reconstruct_overflows_with_22_bit_primes`:** `should_panic`; the only failure is `attempt to multiply with overflow` at `src/math/utils.rs:25`, confirming the finding. Fixed in `7oid`.
+- **After the fix (`7oid`):** the harness became two no-overflow proofs for every residue pair: 22/23-bit primes (2 s) and two 32-bit primes with product above 2^63 (32 s). A full-correctness version at 22 bits (`value % p == residue`) ran over an hour without finishing: proving the CRT identity bit by bit is the same nonlinear weak spot as `mul_shoup`. Correctness stays proven for the small primes, and unit tests check large primes on concrete values. A Creusot proof of `crt_reconstruct` (a loop, needs an invariant) would close the gap.
 - **`mul_shoup`: no result, Kani's weak spot confirmed.** Fixed 61-bit prime `2305843009213317121`, symbolic `value` and `operand`:
   - comparing with `mul_mod` (symbolic 128-bit `%`): timed out at 15 min;
   - division-free spec (companion assumed by `companion * m <= operand * 2^64 < (companion + 1) * m`; result `< m` and `value * operand` equals `estimate * m + result` or `(estimate + 1) * m + result`): timed out at 20 min.

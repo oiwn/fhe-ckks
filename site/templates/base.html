@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add("js");</script>
+
+  {%- set cur = current_path | default(value="/") -%}
+  {%- if page is defined -%}
+    {%- set meta_title = page.title ~ " - " ~ config.title -%}
+    {%- set meta_desc = page.description | default(value=config.description) -%}
+    {%- set meta_url = page.permalink -%}
+  {%- else -%}
+    {%- set meta_title = config.title ~ " - CKKS homomorphic encryption in Rust" -%}
+    {%- set meta_desc = config.description -%}
+    {%- set meta_url = config.base_url ~ "/" -%}
+  {%- endif %}
+
+  <title>{{ meta_title }}</title>
+  <meta name="description" content="{{ meta_desc }}">
+  <link rel="canonical" href="{{ meta_url | safe }}">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.title }}">
+  <meta property="og:title" content="{{ meta_title }}">
+  <meta property="og:description" content="{{ meta_desc }}">
+  <meta property="og:url" content="{{ meta_url | safe }}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{ meta_title }}">
+  <meta name="twitter:description" content="{{ meta_desc }}">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "{{ config.title }}",
+    "description": "{{ config.description }}",
+    "codeRepository": "{{ config.extra.repo_url }}",
+    "programmingLanguage": "Rust",
+    "license": "https://opensource.org/licenses/MIT"
+  }
+  </script>
+
+  <link rel="icon" type="image/svg+xml" href="{{ get_url(path='favicon.svg') | safe }}">
+  <meta name="theme-color" content="#04070d">
+  <link rel="stylesheet" href="{{ get_url(path='main.css', cachebust=true) | safe }}">
+</head>
+
+<body>
+  <header class="site-header">
+    <nav class="site-nav container flex items-center justify-between" aria-label="Main">
+      <a class="brand" href="{{ get_url(path='/') | safe }}">toy-heaan<span>-ckks</span></a>
+      <div class="flex gap-6">
+        <a href="{{ get_url(path='/') | safe }}"{% if cur == "/" %} class="is-active" aria-current="page"{% endif %}>Home</a>
+        <a href="{{ get_url(path='@/getting-started.md') | safe }}"{% if cur == "/getting-started/" %} class="is-active" aria-current="page"{% endif %}>Getting started</a>
+        <a href="{{ config.extra.repo_url }}">GitHub</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="site-main container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container flex flex-wrap justify-between gap-4">
+      <span>Toy HEAAN-CKKS - experimental, not production cryptography. MIT license.</span>
+      <span class="flex gap-4">
+        <a href="{{ config.extra.repo_url }}">GitHub</a>
+        <a href="{{ config.extra.docs_url }}">docs.rs</a>
+        <a href="{{ config.extra.crate_url }}">crates.io</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="{{ get_url(path='js/site.js', cachebust=true) | safe }}" defer></script>
+</body>
+</html>

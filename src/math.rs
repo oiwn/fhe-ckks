@@ -10,4 +10,4 @@ pub use primes::{
 pub use sampling::{
     gaussian_coefficients, ternary_coefficients, uniform_coefficients,
 };
-pub use utils::{crt_reconstruct, generate_primes};
+pub use utils::{crt_reconstruct, generate_primes, mod_inverse};
