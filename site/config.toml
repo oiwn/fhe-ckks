@@ -20,3 +20,7 @@ theme = "nord"
 repo_url = "https://github.com/oiwn/toy-heaan-ckks"
 docs_url = "https://docs.rs/toy-heaan-ckks"
 crate_url = "https://crates.io/crates/toy-heaan-ckks"
+
+# Ring figure geometry (backdrop torus in sass/_figure.scss).
+ring_meridians = 24
+ring_roots = 16

@@ -9,6 +9,11 @@ Completed tasks, newest entry at the top, dated. `specdev task done` adds an ent
 - files touched / decisions locked
 -->
 
+## 2026-12-13 — Prepare release 0.2.0
+
+- toy-heaan-ckks 0.2.0 is on crates.io and docs.rs (2026-12-12), published by `publish.yml` on the `v0.2.0` tag after the full Kani + Creusot chain. CI runs on Node 24 actions, Creusot runs in prove mode, and the docs job fails on doc warnings.
+- Task `6hjw`; source: operator 2026-12-11
+
 ## 2026-12-12 — Release 0.2.0
 
 - Formal verification: Creusot proves `add_mod`, `sub_mod` and `mul_shoup`; Kani proves the bit-level facts and CRT reconstruction without overflow (`just verify`). Tasks `h4hx`, `yihu`, `rvni`.

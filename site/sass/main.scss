@@ -1,7 +1,10 @@
-// Layers: tokens -> helpers -> effects -> layout (this file).
+// Layers: tokens -> helpers -> effects -> figure -> cypherpunk
+// details -> layout (this file).
 @import "palette";
 @import "utilities";
 @import "effects";
+@import "figure";
+@import "cypherpunk";
 
 *,
 *::before,
@@ -50,7 +53,7 @@ h2 {
   font-size: 1.5rem;
 
   &::before {
-    content: "// ";
+    content: "// " / ""; // decoration, not part of the heading name
     color: var(--dim);
   }
 }
@@ -165,6 +168,13 @@ ul { color: var(--muted); }
   font-weight: 700;
 
   span { color: var(--accent); }
+}
+
+// Page content sits above the fixed backdrop (z-index 0).
+.site-main,
+.site-footer {
+  position: relative;
+  z-index: 1;
 }
 
 .site-main { padding-bottom: 2.5rem; }

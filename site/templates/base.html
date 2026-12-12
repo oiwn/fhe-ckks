@@ -47,6 +47,8 @@
 </head>
 
 <body>
+  {% include "partials/backdrop.html" %}
+
   <header class="site-header">
     <nav class="site-nav container flex items-center justify-between" aria-label="Main">
       <a class="brand" href="{{ get_url(path='/') | safe }}">toy-heaan<span>-ckks</span></a>
@@ -62,6 +64,7 @@
     {% block content %}{% endblock %}
   </main>
 
+  <div class="hazard container" aria-hidden="true"></div>
   <footer class="site-footer">
     <div class="container flex flex-wrap justify-between gap-4">
       <span>Toy HEAAN-CKKS - experimental, not production cryptography. MIT license.</span>

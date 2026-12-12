@@ -1,0 +1,251 @@
+// =============================================================
+//  Cypherpunk details: glitch headline, stencil section numbers,
+//  hazard-stripe dividers, manifesto quote.
+//  Knobs live in _palette.scss.
+// =============================================================
+
+// -------------------------------------------------------------
+//  Glitch headline
+//  The H1 carries `data-text`; two pseudo layers echo it with a
+//  cyan / magenta split. They stay clipped to nothing except for
+//  one short burst per interval, so the title reads cleanly
+//  almost all of the time.
+// -------------------------------------------------------------
+@if $glitch-enabled {
+  .glitch {
+    position: relative;
+
+    &::before,
+    &::after {
+      content: attr(data-text) / "";
+      position: absolute;
+      inset: 0;
+      clip-path: inset(100% 0 0 0);
+      pointer-events: none;
+      user-select: none;
+      text-shadow: none;
+    }
+
+    &::before {
+      color: $accent;
+      transform: translate(-$glitch-offset, 0);
+    }
+
+    &::after {
+      color: $accent-4;
+      transform: translate($glitch-offset, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .glitch::before {
+      animation: glitch-a $glitch-interval steps(1, end) infinite;
+    }
+    .glitch::after {
+      animation: glitch-b $glitch-interval steps(1, end) infinite;
+    }
+
+    // A single quick burst when the pointer rests on the title.
+    .glitch:hover::before {
+      animation: glitch-a-hover 0.45s steps(1, end) 1;
+    }
+    .glitch:hover::after {
+      animation: glitch-b-hover 0.45s steps(1, end) 1;
+    }
+  }
+
+  // Idle for 97% of the interval, then a few thin slices with a
+  // one- or two-pixel shift. Each band is shown for ~80ms.
+  @keyframes glitch-a {
+    0%,
+    97% {
+      clip-path: inset(100% 0 0 0);
+      transform: translate(-$glitch-offset, 0);
+    }
+    97.6% {
+      clip-path: inset(10% 0 78% 0);
+      transform: translate(-$glitch-offset, 0);
+    }
+    98.2% {
+      clip-path: inset(42% 0 44% 0);
+      transform: translate(0, 0);
+    }
+    98.8% {
+      clip-path: inset(66% 0 18% 0);
+      transform: translate(-$glitch-offset, 0);
+    }
+    99.4% {
+      clip-path: inset(24% 0 64% 0);
+      transform: translate(-$glitch-offset * 0.5, 0);
+    }
+    100% {
+      clip-path: inset(100% 0 0 0);
+      transform: translate(-$glitch-offset, 0);
+    }
+  }
+
+  @keyframes glitch-b {
+    0%,
+    97% {
+      clip-path: inset(100% 0 0 0);
+      transform: translate($glitch-offset, 0);
+    }
+    97.6% {
+      clip-path: inset(58% 0 28% 0);
+      transform: translate($glitch-offset, 0);
+    }
+    98.2% {
+      clip-path: inset(16% 0 72% 0);
+      transform: translate(0, 0);
+    }
+    98.8% {
+      clip-path: inset(44% 0 42% 0);
+      transform: translate($glitch-offset, 0);
+    }
+    99.4% {
+      clip-path: inset(72% 0 12% 0);
+      transform: translate($glitch-offset * 0.5, 0);
+    }
+    100% {
+      clip-path: inset(100% 0 0 0);
+      transform: translate($glitch-offset, 0);
+    }
+  }
+
+  @keyframes glitch-a-hover {
+    0% {
+      clip-path: inset(22% 0 66% 0);
+      transform: translate(-$glitch-offset, 0);
+    }
+    20% { clip-path: inset(100% 0 0 0); }
+    44% {
+      clip-path: inset(58% 0 30% 0);
+      transform: translate($glitch-offset, 0);
+    }
+    64% { clip-path: inset(100% 0 0 0); }
+    100% { clip-path: inset(100% 0 0 0); }
+  }
+
+  @keyframes glitch-b-hover {
+    0% {
+      clip-path: inset(64% 0 22% 0);
+      transform: translate($glitch-offset, 0);
+    }
+    22% { clip-path: inset(100% 0 0 0); }
+    48% {
+      clip-path: inset(12% 0 76% 0);
+      transform: translate(-$glitch-offset, 0);
+    }
+    68% { clip-path: inset(100% 0 0 0); }
+    100% { clip-path: inset(100% 0 0 0); }
+  }
+}
+
+// -------------------------------------------------------------
+//  Stencil section numbers
+//  Every section but the hero is numbered 0x01, 0x02, ...
+//  A large outlined marker sits at the right edge of its heading,
+//  out of the way of the text and the cards below.
+// -------------------------------------------------------------
+.site-main { counter-reset: sect; }
+
+section:not(.hero) {
+  position: relative;
+  counter-increment: sect;
+
+  > h2 {
+    position: relative;
+    isolation: isolate;
+
+    &::after {
+      // Decoration: the empty alt text keeps it out of the heading name.
+      content: "0x0" counter(sect) / "";
+      position: absolute;
+      z-index: -1;
+      top: -1.05rem;
+      right: 0;
+      color: transparent;
+      font-family: $font-mono;
+      font-size: clamp(3rem, 6vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+      -webkit-text-stroke: 1px rgba($accent-4, $stencil-alpha);
+    }
+  }
+}
+
+@media (max-width: 40rem) {
+  section:not(.hero) > h2::after {
+    top: -0.6rem;
+    font-size: 2.6rem;
+  }
+}
+
+// -------------------------------------------------------------
+//  Hazard-stripe divider
+//  A 4px amber stripe that fades out at both ends.
+// -------------------------------------------------------------
+.hazard {
+  height: 4px;
+  margin-block: 2.5rem;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba($accent-3, $hazard-alpha) 0 8px,
+    transparent 8px 16px
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 14%,
+    #000 86%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+// -------------------------------------------------------------
+//  Manifesto quote
+//  Large mono text on a magenta rule; the glow is a breath, not
+//  a beacon.
+// -------------------------------------------------------------
+.manifesto {
+  max-width: 52rem;
+  margin: 2.5rem 0;
+  padding: 0.15rem 0 0.15rem 1.35rem;
+  border-left: 2px solid rgba($accent-4, 0.65);
+
+  blockquote { margin: 0; }
+
+  p {
+    margin: 0;
+    color: var(--text);
+    font-family: $font-mono;
+    font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    text-shadow: 0 0 1.4rem rgba($accent-4, 0.16);
+  }
+
+  figcaption {
+    margin-top: 0.85rem;
+    color: var(--dim);
+    font-family: $font-mono;
+    font-size: 0.85rem;
+
+    a {
+      color: var(--dim);
+      text-decoration: none;
+      border-bottom: 1px dotted rgba($dim, 0.5);
+
+      &:hover {
+        border-bottom-color: var(--accent-4);
+        color: var(--accent-4);
+      }
+    }
+  }
+}
