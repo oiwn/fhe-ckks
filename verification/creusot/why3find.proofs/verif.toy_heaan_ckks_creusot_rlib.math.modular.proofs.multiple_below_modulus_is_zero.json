@@ -1,0 +1,8 @@
+{
+  "profile": [],
+  "proofs": {
+    "Coma": {
+      "vc_multiple_below_modulus_is_zero": { "prover": "z3", "time": 0.013 }
+    }
+  }
+}

@@ -4,6 +4,7 @@ use num_bigint::BigUint;
 use num_traits::ToPrimitive;
 
 use crate::math::is_ntt_friendly_prime;
+use crate::math::mod_inverse;
 use crate::math::modular::{
     Barrett, MAX_FAST_MODULUS, mul_mod, pow_mod, shoup_companion, sub_mod,
 };
@@ -308,20 +309,6 @@ fn biguint_to_i64(value: &BigUint) -> i64 {
 }
 
 // ─── Private number-theory helpers ───────────────────────────────────────────
-
-pub(super) fn mod_inverse(value: u64, modulus: u64) -> u64 {
-    fn extended_gcd(a: i128, b: i128) -> (i128, i128, i128) {
-        if a == 0 {
-            (b, 0, 1)
-        } else {
-            let (gcd, x1, y1) = extended_gcd(b % a, a);
-            (gcd, y1 - (b / a) * x1, x1)
-        }
-    }
-    let (gcd, x, _) = extended_gcd(value as i128, modulus as i128);
-    assert_eq!(gcd, 1, "mod_inverse: values must be coprime");
-    ((x % modulus as i128 + modulus as i128) % modulus as i128) as u64
-}
 
 /// Finds a primitive `order`-th root of unity in Z_modulus.
 ///

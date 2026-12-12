@@ -16,9 +16,33 @@
 //! ([`MAX_FAST_MODULUS`]). Tests compare them with the reference and
 //! `benches/arith.rs` measures all three.
 
+// Creusot contracts: checked by `cargo creusot`, erased by normal rustc.
+// creusot-std 0.16 quirk: on normal rustc, `#[requires]` re-emits the item
+// and rustc then reports the `ensures` import as unused, although the
+// attribute still resolves to it.
+#[allow(unused_imports)]
+use creusot_std::prelude::{DeepModel, ensures, requires, snapshot, trusted};
+
+// Integer lemmas for the contracts below (Creusot only).
+mod proofs;
+
 /// Fast paths require `modulus < MAX_FAST_MODULUS = 2^62`, so the
 /// intermediate `r < 2q` of Shoup and Barrett fits in a `u64`.
-pub const MAX_FAST_MODULUS: u64 = 1 << 62;
+///
+/// Written as a literal (not `1 << 62`) so the Creusot provers see its value.
+pub const MAX_FAST_MODULUS: u64 = 0x4000_0000_0000_0000;
+
+/// High 64 bits of a 128-bit value: `floor(x / 2^64)`.
+///
+/// `#[trusted]`: Creusot assumes this contract, because its provers do not
+/// link `>>` on bit-vectors to integer division. The Kani harness
+/// `high_word_is_division` proves it for every `x`.
+#[inline]
+#[trusted]
+#[ensures(result@ == x@ / (u64::MAX@ + 1))]
+const fn high_word(x: u128) -> u64 {
+    (x >> 64) as u64
+}
 
 /// `(a * b) mod modulus`, via `u128` intermediate arithmetic.
 ///
@@ -32,8 +56,14 @@ pub fn mul_mod(a: u64, b: u64, modulus: u64) -> u64 {
 }
 
 /// `(a + b) mod modulus` for residues `a, b < modulus`.
+///
+/// Needs `modulus <= 2^63` so `a + b` fits in a `u64` (Kani and Creusot
+/// both check this contract; library moduli stay below 2^62).
 #[inline]
 #[must_use]
+#[requires(a@ < modulus@ && b@ < modulus@)]
+#[requires(modulus@ <= u64::MAX@ / 2 + 1)]
+#[ensures(result@ == (a@ + b@) % modulus@)]
 pub fn add_mod(a: u64, b: u64, modulus: u64) -> u64 {
     debug_assert!(a < modulus && b < modulus, "add_mod: inputs not reduced");
     let sum = a + b;
@@ -41,8 +71,13 @@ pub fn add_mod(a: u64, b: u64, modulus: u64) -> u64 {
 }
 
 /// `(a - b) mod modulus` for residues `a, b < modulus`.
+///
+/// Needs `modulus <= 2^63` so `a + modulus` fits in a `u64`.
 #[inline]
 #[must_use]
+#[requires(a@ < modulus@ && b@ < modulus@)]
+#[requires(modulus@ <= u64::MAX@ / 2 + 1)]
+#[ensures(result@ == (a@ - b@ + modulus@) % modulus@)]
 pub fn sub_mod(a: u64, b: u64, modulus: u64) -> u64 {
     debug_assert!(a < modulus && b < modulus, "sub_mod: inputs not reduced");
     if a >= b { a - b } else { a + modulus - b }
@@ -113,12 +148,19 @@ pub fn shoup_companion(operand: u64, modulus: u64) -> u64 {
 /// difference is below `2 * modulus < 2^63`. `value` may be any `u64`.
 #[inline]
 #[must_use]
+#[requires(0 < modulus@ && modulus@ < MAX_FAST_MODULUS@)]
+#[requires(operand@ < modulus@)]
+#[requires(companion@ == operand@ * (u64::MAX@ + 1) / modulus@)]
+#[ensures(result@ == value@ * operand@ % modulus@)]
 pub fn mul_shoup(value: u64, operand: u64, companion: u64, modulus: u64) -> u64 {
     debug_assert!(modulus < MAX_FAST_MODULUS && operand < modulus);
-    let estimate = ((u128::from(value) * u128::from(companion)) >> 64) as u64;
+    let estimate = high_word(u128::from(value) * u128::from(companion));
     let remainder = value
         .wrapping_mul(operand)
         .wrapping_sub(estimate.wrapping_mul(modulus));
+    // Ghost (Creusot only, erased by rustc): the integer argument, see
+    // `proofs::shoup_remainder`.
+    snapshot! { proofs::shoup_remainder(value@, operand@, companion@, modulus@) };
     if remainder >= modulus {
         remainder - modulus
     } else {
@@ -132,7 +174,8 @@ pub fn mul_shoup(value: u64, operand: u64, companion: u64, modulus: u64) -> u64 
 /// `x < modulus * 2^64`, the quotient estimate `floor(x * ratio / 2^128)`
 /// misses `floor(x / modulus)` by at most one, so one conditional
 /// subtraction gives the residue.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+// `DeepModel`: Creusot's logical model, which its derived `PartialEq` needs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, DeepModel)]
 pub struct Barrett {
     modulus: u64,
     ratio_hi: u64,
@@ -351,5 +394,87 @@ mod tests {
     #[should_panic(expected = "Barrett: modulus must be in [2, 2^62)")]
     fn barrett_rejects_large_modulus() {
         let _ = Barrett::new(MAX_FAST_MODULUS + 1);
+    }
+}
+
+/// Kani proof harnesses: run with `cargo kani`.
+///
+/// Each harness takes symbolic inputs (every value allowed by the
+/// `kani::assume` lines at once) and checks the property for all of them,
+/// plus Kani's built-in checks: no overflow, no out-of-bounds, no panic.
+/// The specs avoid `%` on symbolic values: a 128-bit division is slow to
+/// solve, while "result < m and result differs from the sum by 0 or m" is
+/// the same statement and cheap.
+#[cfg(kani)]
+mod verification {
+    use super::*;
+
+    /// Largest modulus for which `a + b` of two residues fits in a `u64`.
+    const ADD_MOD_LIMIT: u64 = 1 << 63;
+
+    #[kani::proof]
+    fn add_mod_is_reduced_sum() {
+        let (a, b, modulus): (u64, u64, u64) = kani::any();
+        kani::assume(modulus > 0 && modulus <= ADD_MOD_LIMIT);
+        kani::assume(a < modulus && b < modulus);
+
+        let result = add_mod(a, b, modulus);
+
+        let sum = u128::from(a) + u128::from(b);
+        assert!(result < modulus);
+        assert!(
+            u128::from(result) == sum
+                || u128::from(result) + u128::from(modulus) == sum
+        );
+    }
+
+    /// The overflow finding: above 2^63, `a + b` no longer fits.
+    #[kani::proof]
+    #[kani::should_panic]
+    fn add_mod_overflows_above_2_63() {
+        let (a, b, modulus): (u64, u64, u64) = kani::any();
+        kani::assume(modulus > ADD_MOD_LIMIT);
+        kani::assume(a < modulus && b < modulus);
+
+        let _ = add_mod(a, b, modulus);
+    }
+
+    /// Same limit as `add_mod`: `a + modulus - b` overflows at `a + modulus`
+    /// (Kani's counterexample: a = 2^63 - 4, b = 2^63 - 3, m = 2^64 - 2).
+    #[kani::proof]
+    #[kani::should_panic]
+    fn sub_mod_overflows_above_2_63() {
+        let (a, b, modulus): (u64, u64, u64) = kani::any();
+        kani::assume(modulus > ADD_MOD_LIMIT);
+        kani::assume(a < modulus && b < modulus);
+
+        let _ = sub_mod(a, b, modulus);
+    }
+
+    #[kani::proof]
+    fn sub_mod_is_reduced_difference() {
+        let (a, b, modulus): (u64, u64, u64) = kani::any();
+        kani::assume(modulus > 0 && modulus <= ADD_MOD_LIMIT);
+        kani::assume(a < modulus && b < modulus);
+
+        let result = sub_mod(a, b, modulus);
+
+        let back = u128::from(result) + u128::from(b);
+        assert!(result < modulus);
+        assert!(
+            back == u128::from(a) || back == u128::from(a) + u128::from(modulus)
+        );
+    }
+
+    // No `mul_shoup` harness: over full 64-bit inputs every spec tried
+    // (against `mul_mod`, and a division-free one) runs past 15-20 minutes.
+    // Creusot proves it instead; see specs/research/formal-verification.md.
+
+    /// Discharges the one contract Creusot trusts in the `mul_shoup` proof:
+    /// `high_word(x) == floor(x / 2^64)` for every `u128`.
+    #[kani::proof]
+    fn high_word_is_division() {
+        let x: u128 = kani::any();
+        assert_eq!(u128::from(high_word(x)), x / (1u128 << 64));
     }
 }

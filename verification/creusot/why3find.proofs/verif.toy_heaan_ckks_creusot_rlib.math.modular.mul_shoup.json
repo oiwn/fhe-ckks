@@ -1,0 +1,12 @@
+{
+  "profile": [],
+  "proofs": {
+    "Coma": {
+      "vc_from_u128": { "prover": "alt-ergo", "time": 0.02 },
+      "vc_high_word": { "prover": "alt-ergo", "time": 0.016 },
+      "vc_mul_shoup": { "prover": "cvc5", "time": 0.166 },
+      "vc_wrapping_mul": { "prover": "alt-ergo", "time": 0.016 },
+      "vc_wrapping_sub": { "prover": "alt-ergo", "time": 0.016 }
+    }
+  }
+}

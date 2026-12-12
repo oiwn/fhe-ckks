@@ -1,0 +1,22 @@
+# Creusot verification crate for toy-heaan-ckks.
+#
+# `cargo creusot` compiles a whole crate for verification, and the main crate
+# is not Creusot-clean yet (recursive `RnsBasis`, `PartialEq` types without a
+# `DeepModel`). This crate includes only the verified source files with
+# `#[path]`, so contracts stay next to the code in `src/`.
+#
+# Not a workspace member: normal `cargo` runs in the repo root ignore it.
+# Run from this directory with the verified functions as patterns (the
+# full command is in AGENTS.md); functions without contracts in an included
+# file are not yet provable, so a bare `cargo creusot` fails.
+[package]
+name = "toy-heaan-ckks-creusot"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+creusot-std = "0.16.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(creusot)", "cfg(kani)"] }

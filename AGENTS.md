@@ -14,6 +14,7 @@ cargo run --example encrypt_mul             # mul + relin + rescale flow
 cargo run --example rotation_demo           # slot rotation demo
 cargo run --example std_dev_8               # encrypted std-dev scaffold
 cargo bench --bench primes                  # benchmarks
+just verify                                 # Kani + Creusot proofs (targets in Justfile)
 ```
 
 **Pre-commit Setup**

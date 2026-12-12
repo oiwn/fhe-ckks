@@ -1,0 +1,134 @@
+// =============================================================
+//  Effects: CRT scanlines, scan sweep, drifting grid, neon glow,
+//  flicker, typewriter, fade-in. Every animation runs only under
+//  `prefers-reduced-motion: no-preference`; otherwise the page is
+//  still and fully readable.
+// =============================================================
+
+// Drifting background grid.
+body {
+  background:
+    linear-gradient(rgba($accent, $grid-alpha) 1px, transparent 1px),
+    linear-gradient(90deg, rgba($accent, $grid-alpha) 1px, transparent 1px),
+    transparent;
+  background-size: $grid-size $grid-size;
+}
+
+// Soft band that sweeps down the viewport like a CRT refresh.
+body::before {
+  content: "";
+  position: fixed;
+  top: -30vh;
+  right: 0;
+  left: 0;
+  z-index: 9998;
+  height: 30vh;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba($accent, $sweep-alpha),
+    transparent
+  );
+  mix-blend-mode: screen;
+}
+
+// Fine CRT scanlines over everything.
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba($scanline-color, $scanline-alpha) 0,
+    rgba($scanline-color, $scanline-alpha) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: multiply;
+  opacity: $scanline-opacity;
+}
+
+// Neon text and borders.
+.glow { text-shadow: var(--glow); }
+.glow-2 { text-shadow: var(--glow-2); }
+
+// Typewriter line: width grows in steps of one character
+// (`--chars` is set inline from the text length).
+.typewriter {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 0.6ch solid var(--accent);
+  font-family: $font-mono;
+}
+
+// Hidden until the scroll observer marks it visible. Only applies
+// when JS runs (`.js` on <html>), so no-JS readers see everything.
+.js .reveal {
+  opacity: 0;
+  transform: translateY(1rem);
+  transition:
+    opacity $fade-in-duration ease-out,
+    transform $fade-in-duration ease-out;
+}
+
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body { animation: grid-drift $grid-drift-duration linear infinite; }
+  body::before { animation: sweep $sweep-duration linear infinite; }
+  body::after {
+    animation: scanline-drift $scanline-drift-duration linear infinite;
+  }
+  .flicker { animation: flicker $flicker-duration linear infinite; }
+  .typewriter {
+    width: 0;
+    animation:
+      typing $typewriter-duration steps(var(--chars)) 0.4s forwards,
+      caret 0.8s step-end infinite;
+  }
+  .hex-stream__inner { animation: hex-scroll 40s linear infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+// Grid scrolls exactly one cell, so it loops seamlessly.
+@keyframes grid-drift {
+  to { background-position: $grid-size $grid-size; }
+}
+
+@keyframes sweep {
+  to { transform: translateY(130vh); }
+}
+
+@keyframes scanline-drift {
+  from { background-position: 0 0; }
+  to { background-position: 0 6px; }
+}
+
+@keyframes flicker {
+  0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; }
+  20% { opacity: 0.75; }
+  63% { opacity: 0.85; }
+}
+
+@keyframes typing {
+  to { width: calc(var(--chars) * 1ch + 0.6ch); }
+}
+
+@keyframes caret {
+  50% { border-color: transparent; }
+}
+
+// The stream holds two copies of its text, so scrolling by half loops.
+@keyframes hex-scroll {
+  to { transform: translateY(-50%); }
+}
