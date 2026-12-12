@@ -2,11 +2,19 @@
 
 Educational Rust implementation of CKKS (HEAAN): homomorphic encryption for
 approximate arithmetic on encrypted real and complex numbers. Small, explicit
-code; every step of the scheme has a runnable example. Not production
-cryptography: parameters are toy-sized and there is no security claim.
+code; every step of the scheme, up to bootstrapping, has a runnable example.
 
-Website: <https://oiwn.github.io/toy-heaan-ckks/> ·
-API docs: <https://docs.rs/toy-heaan-ckks>
+**Website: <https://oiwn.github.io/toy-heaan-ckks/>** (overview and getting
+started) · API docs: <https://docs.rs/toy-heaan-ckks> ·
+[Changelog](CHANGELOG.md)
+
+> [!WARNING]
+> **Educational and experimental.** This library exists to learn how CKKS
+> works. It is not production cryptography: parameters are toy-sized, the
+> code is not audited or hardened against side channels, there is no security claim, and the
+> API may change between releases. Do not use it to protect real data; use
+> [OpenFHE](https://github.com/openfheorg/openfhe-development) or
+> [Lattigo](https://github.com/tuneinsight/lattigo) instead.
 
 ```toml
 [dependencies]
