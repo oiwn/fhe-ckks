@@ -50,7 +50,7 @@
   <header class="site-header">
     <nav class="site-nav container flex items-center justify-between" aria-label="Main">
       <a class="brand" href="{{ get_url(path='/') | safe }}">toy-heaan<span>-ckks</span></a>
-      <div class="flex gap-6">
+      <div class="site-nav__links flex">
         <a href="{{ get_url(path='/') | safe }}"{% if cur == "/" %} class="is-active" aria-current="page"{% endif %}>Home</a>
         <a href="{{ get_url(path='@/getting-started.md') | safe }}"{% if cur == "/getting-started/" %} class="is-active" aria-current="page"{% endif %}>Getting started</a>
         <a href="{{ config.extra.repo_url }}">GitHub</a>

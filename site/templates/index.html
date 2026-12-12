@@ -36,18 +36,6 @@
 </section>
 
 <section class="reveal">
-  <h2>References</h2>
-  <ul class="references">
-    {%- for ref in extra.references %}
-    <li>
-      <a href="{{ ref.url }}">{{ ref.title }}</a>
-      <span class="dim text-sm">{{ ref.note }}</span>
-    </li>
-    {%- endfor %}
-  </ul>
-</section>
-
-<section class="reveal">
   <h2>What works</h2>
   <ul class="checklist">
     {%- for item in extra.works %}
@@ -66,5 +54,17 @@
     </article>
     {%- endfor %}
   </div>
+</section>
+
+<section class="reveal">
+  <h2>References</h2>
+  <ul class="references">
+    {%- for ref in extra.references %}
+    <li>
+      <a href="{{ ref.url }}">{{ ref.title }}</a>
+      <span class="dim text-sm">{{ ref.note }}</span>
+    </li>
+    {%- endfor %}
+  </ul>
 </section>
 {% endblock %}

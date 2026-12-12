@@ -32,20 +32,22 @@ $radius: 0.4rem;
 $content-width: 68rem;
 
 // ---- Effect knobs ----
-$glow-blur: 0.7rem;
-$glow-alpha: 0.5;
-$grid-alpha: 0.035; // background grid line strength
+$glow-blur: 0.6rem;
+$glow-alpha: 0.35;
+$grid-alpha: 0.03; // background grid line strength
 $grid-size: 40px;
 $scanline-color: #000;
 $scanline-alpha: 0.16; // darkness of each scanline
-$scanline-opacity: 0.35; // overall scanline strength (0 = off)
-$sweep-alpha: 0.07; // brightness of the descending scan band
+$scanline-opacity: 0.25; // overall scanline strength (0 = off)
+$sweep-alpha: 0.035; // brightness of the descending scan band
+$hex-alpha: 0.14; // strength of the hero's ciphertext hex
 
 // ---- Animation knobs ----
-$sweep-duration: 7s;
-$grid-drift-duration: 24s;
-$scanline-drift-duration: 8s;
-$flicker-duration: 5s;
+$sweep-duration: 14s;
+$grid-drift-duration: 60s;
+$scanline-drift-duration: 12s;
+$flicker-duration: 9s;
+$hex-scroll-duration: 90s;
 $typewriter-duration: 3.2s;
 $fade-in-duration: 0.7s;
 

@@ -93,7 +93,19 @@ body::after {
       typing $typewriter-duration steps(var(--chars)) 0.4s forwards,
       caret 0.8s step-end infinite;
   }
-  .hex-stream__inner { animation: hex-scroll 40s linear infinite; }
+  .hex-stream__inner {
+    animation: hex-scroll $hex-scroll-duration linear infinite;
+  }
+}
+
+// Narrow screens: the pipeline wraps instead of typing past the edge.
+@media (max-width: 40rem) {
+  .typewriter {
+    width: auto;
+    white-space: normal;
+    border-right: 0;
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -115,9 +127,8 @@ body::after {
 }
 
 @keyframes flicker {
-  0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; }
-  20% { opacity: 0.75; }
-  63% { opacity: 0.85; }
+  0%, 18%, 21%, 100% { opacity: 1; }
+  19.5% { opacity: 0.88; }
 }
 
 @keyframes typing {

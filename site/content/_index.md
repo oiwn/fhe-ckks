@@ -21,7 +21,7 @@ ckks = [
   "**Approximate by design.** A message is a vector of real or complex numbers, scaled by a large factor and rounded into a polynomial. Encryption adds a small error, and CKKS treats that error like floating-point rounding instead of fighting it.",
   "**SIMD slots.** One ciphertext of ring degree `N` holds `N/2` numbers. Addition and multiplication act on all slots at once; rotations move values between slots.",
   "**Levels and rescaling.** Each multiplication doubles the scale; rescaling divides it back by one prime of the modulus chain. When the chain runs out, bootstrapping refreshes the ciphertext.",
-  "**Security from lattices.** Ciphertexts are Ring-LWE samples, a problem believed hard even for quantum computers.",
+  "**Security from lattices.** A ciphertext is indistinguishable from random under the Ring Learning With Errors (RLWE) assumption, a lattice problem believed hard even for quantum computers.",
 ]
 
 [[extra.references]]
@@ -92,6 +92,6 @@ title = "Established references"
 text = "Algorithms follow the CKKS paper, the FHE Textbook, OpenFHE and Lattigo. No external crypto library in the core math."
 +++
 
-Toy HEAAN-CKKS is a Rust implementation of **CKKS** (also known as HEAAN), a homomorphic encryption scheme for approximate arithmetic. You encrypt vectors of real or complex numbers, add, multiply and rotate them **while they stay encrypted**, and decrypt a result that is correct up to a tiny error.
+Toy HEAAN-CKKS implements the whole CKKS scheme in plain Rust: encoding, keys, encryption, ciphertext arithmetic, rotations and **bootstrapping**, on top of a pluggable polynomial-ring backend. The core math uses no external crypto library, and its modular arithmetic is **formally verified**.
 
 "Toy" means experimental status, not reduced functionality: the library goes all the way to bootstrapping. It is built to be read and learned from. The parameters used in the examples are below 128-bit security, and there is no security claim, so it is not production cryptography.

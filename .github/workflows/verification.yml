@@ -1,11 +1,12 @@
 name: Formal verification
 
-# Full verification chain (Kani + Creusot) runs on release tags only.
+# Full verification chain (Kani + Creusot). Runs before every release
+# (called by publish.yml on `v*` tags) and by hand from the Actions tab
+# ("Run workflow"), to check a branch before tagging.
 # Locally: `just verify`.
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_call:
+  workflow_dispatch:
 
 jobs:
   kani:

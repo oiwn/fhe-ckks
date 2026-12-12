@@ -5,6 +5,16 @@ approximate arithmetic on encrypted real and complex numbers. Small, explicit
 code; every step of the scheme has a runnable example. Not production
 cryptography: parameters are toy-sized and there is no security claim.
 
+Website: <https://oiwn.github.io/toy-heaan-ckks/> ·
+API docs: <https://docs.rs/toy-heaan-ckks>
+
+```toml
+[dependencies]
+toy-heaan-ckks = "0.2"
+```
+
+Builds with the Rust toolchain pinned in `rust-toolchain.toml` (1.100).
+
 ## Quick start
 
 ```bash
@@ -47,6 +57,23 @@ cargo bench          # see specs/benchmarks.md
 
 Design notes: `specs/overview.md`. Backend: RNS-NTT over `Z_Q[X]/(X^N+1)`
 (`src/rings/backends/rns_ntt/`), behind the `PolyRing` trait.
+
+## Formal verification
+
+The modular arithmetic under every ciphertext operation is machine-checked.
+
+- **Creusot** proves the contracts of `add_mod`, `sub_mod` and `mul_shoup`
+  (`src/math/modular.rs`) for every input. The integer argument for
+  `mul_shoup` lives in separate lemmas (`src/math/modular/proofs.rs`).
+- **Kani** model-checks the bit-level facts those proofs rely on and that
+  `crt_reconstruct` never overflows.
+
+```bash
+just verify    # needs cargo-kani and Creusot installed; targets in Justfile
+```
+
+CI runs the full chain before every release. Details and limits:
+`specs/research/formal-verification.md`.
 
 ## References
 
