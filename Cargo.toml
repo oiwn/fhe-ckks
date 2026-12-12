@@ -8,7 +8,7 @@ repository = "https://github.com/oiwn/toy-heaan-ckks"
 homepage = "https://oiwn.github.io/toy-heaan-ckks/"
 documentation = "https://docs.rs/toy-heaan-ckks"
 readme = "README.md"
-keywords = ["homomorphic-encryption", "ckks", "fhe", "lattice", "cryptography"]
+keywords = ["homomorphic", "ckks", "fhe", "lattice", "cryptography"]
 categories = ["cryptography", "mathematics"]
 # What the crate ships: no specs/, site/, verification/, agent or CI files.
 include = [
