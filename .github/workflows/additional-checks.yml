@@ -13,7 +13,7 @@ jobs:
     name: security audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: install cargo-audit
         run: cargo install cargo-audit
       - name: run security audit
@@ -23,11 +23,11 @@ jobs:
     name: documentation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.100"
       - name: check documentation
         env:
-          rustdocflags: "-d warnings"
+          RUSTDOCFLAGS: "-D warnings"
         run: cargo doc --no-deps --all-features --workspace

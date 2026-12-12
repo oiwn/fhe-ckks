@@ -103,7 +103,7 @@ impl<P: PolyRing<N>, const N: usize> BootstrapPlan<P, N> {
     /// the transform diagonals at their scheduled levels.
     ///
     /// # Errors
-    /// Rejects invalid settings (see [`Self::validate_config`]) and
+    /// Rejects invalid settings (see `validate_config`) and
     /// schedules that do not fit the chain (see [`BootstrapSchedule::derive`]).
     pub fn new(context: P::Context, config: BootstrapConfig) -> CkksResult<Self> {
         let zero = P::zero(&context);

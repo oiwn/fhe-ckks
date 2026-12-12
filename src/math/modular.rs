@@ -188,9 +188,11 @@ impl Barrett {
     /// # Panics
     /// Panics unless `2 <= modulus < 2^62`.
     #[must_use]
+    // Plain comparisons: Creusot has no contract for `Range::contains`.
+    #[allow(clippy::manual_range_contains)]
     pub fn new(modulus: u64) -> Self {
         assert!(
-            (2..MAX_FAST_MODULUS).contains(&modulus),
+            modulus >= 2 && modulus < MAX_FAST_MODULUS,
             "Barrett: modulus must be in [2, 2^62)"
         );
         // floor(2^128 / q) from floor((2^128 - 1) / q): they differ only

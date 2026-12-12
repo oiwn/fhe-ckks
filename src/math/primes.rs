@@ -13,7 +13,7 @@
 //!
 //! If no base can witness compositeness, the number is treated as prime.
 //! Reference:
-//! https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test
+//! <https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test>
 
 use super::modular::{mul_mod, pow_mod};
 
