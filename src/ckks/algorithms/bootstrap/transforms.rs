@@ -10,7 +10,7 @@ use num_complex::Complex64;
 
 use crate::ckks::{CkksError, CkksResult};
 
-/// Nonzero cyclic diagonals: output[j] = sum d[j] * input[j + offset].
+/// Nonzero cyclic diagonals: `output[j] = sum d[j] * input[j + offset]`.
 #[derive(Clone, Debug)]
 pub struct DiagonalFactor {
     slots: usize,

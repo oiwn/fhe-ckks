@@ -37,7 +37,7 @@ pub struct NttTable<const DEGREE: usize> {
     pub modulus: u64,
     /// `twist_factors[j] = ψ^j mod q` where ψ is the primitive 2N-th root of unity.
     /// Used to pre-twist before the forward NTT so that pointwise multiplication
-    /// in NTT domain corresponds to negacyclic convolution in Z[X]/(X^N + 1).
+    /// in NTT domain corresponds to negacyclic convolution in `Z[X]/(X^N + 1)`.
     pub twist_factors: [u64; DEGREE],
     /// `untwist_factors[j] = ψ^{-j} mod q`. Applied after the inverse NTT to
     /// undo the pre-twist.

@@ -127,6 +127,18 @@ Ordered from first proof to hardest. Each target names its property.
 
 **Decided 2026-12-11 (operator): separate verify crate** `verification/creusot/` (not a workspace member, `publish = false`, excluded from `cargo package`) that includes verified files with `#[path]`; contracts stay in `src/`. Proof certificates in `why3find.proofs/` are committed. Cold run 18 s.
 
+**CI (task `6hjw`, 2026-12-12):**
+- The first CI run's strict `--replay` failed `vc_mul_shoup`, which cvc5 proves locally in 0.17 s; same tool versions on both sides.
+- CI now runs prove mode (certificates first, other provers as fallback), and `why3find.json` `time` is 5 s.
+- **Known noise, not fixed:**
+  - why3's "inexistent file in source location" lines (std paths under `/rustc/<hash>/`);
+  - cvc5's "bad CVC5 version" banner in `cargo creusot version`;
+  - Kani's own `register_tool` "unstable feature" warning;
+  - Kani's "unsupported constructs" (`caller_location`, a foreign function): std panic internals no harness reaches.
+- **Fixed:**
+  - `Barrett::new` uses plain comparisons, since `Range::contains` has no Creusot contract;
+  - the verify crate allows the false `dead_code` on `Barrett`'s fields.
+
 **How it was found:** a probe crate whose `lib.rs` is only `#[path = ".../src/math/modular.rs"] pub mod modular;`. `Barrett` got `#[derive(DeepModel)]`. **Every function** in a verified file gets safety goals; without contracts, `mul_mod`, `pow_mod`, `shoup_companion`, `mul_shoup`, `Barrett::*` fail (their `assert!`s and casts). Patterns limit the run: `cargo creusot 'modular/add_mod' 'modular/sub_mod'`.
 
 ## Next steps

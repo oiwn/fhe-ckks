@@ -29,7 +29,8 @@ verify-kani:
     cargo kani --output-format terse
 
 # Creusot proofs, run from the standalone verify crate
-# (CI passes `--replay` to check the committed proof certificates only)
+# (`--replay` checks the committed proof certificates only; CI uses
+# prove mode, which falls back to other provers if a replay fails)
 verify-creusot *flags:
     cd verification/creusot && cargo creusot {{flags}} {{creusot-targets}}
 
