@@ -2,6 +2,24 @@
 name = "toy-heaan-ckks"
 version = "0.2.0"
 edition = "2024"
+description = "Experimental, educational Rust framework for CKKS (HEAAN) homomorphic encryption, up to bootstrapping, with a formally verified arithmetic core"
+license = "MIT"
+repository = "https://github.com/oiwn/toy-heaan-ckks"
+homepage = "https://oiwn.github.io/toy-heaan-ckks/"
+documentation = "https://docs.rs/toy-heaan-ckks"
+readme = "README.md"
+keywords = ["homomorphic-encryption", "ckks", "fhe", "lattice", "cryptography"]
+categories = ["cryptography", "mathematics"]
+# What the crate ships: no specs/, site/, verification/, agent or CI files.
+include = [
+  "/src/**",
+  "/examples/**",
+  "/tests/**",
+  "/benches/**",
+  "/README.md",
+  "/LICENSE",
+  "/CHANGELOG.md",
+]
 # Bench targets are listed below; `benches/common.rs` is a shared module.
 autobenches = false
 
@@ -12,16 +30,11 @@ bench = false
 
 [dependencies]
 rand = "0.10"
-rand_chacha = "0.10"
 rand_distr = "0.6"
 rustfft = "6"
 comfy-table = "7.2.2"
 thiserror = "2"
 num-complex = "0.4"
-# Planned: structured logging in the ckks ops.
-tracing = "0.1"
-# Planned: the M2.6 reference backend (one big modulus).
-crypto-bigint = { version = "0.7.6", features = ["alloc"] }
 num-bigint = "0.4.6"
 # Creusot contracts (`#[requires]`/`#[ensures]`); erased on normal rustc,
 # checked by `cargo creusot`. LGPL-2.1-or-later (operator, 2026-12-11).
@@ -36,7 +49,7 @@ unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
 approx = "0.5"
 criterion = { version = "0.8", features = ["html_reports"] }
 owo-colors = { version = "4.4.0", features = ["supports-colors"] }
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+rand_chacha = "0.10"
 
 [profile.release]
 debug = 1

@@ -45,7 +45,7 @@ h3 {
 }
 
 h2 {
-  margin-top: 3rem;
+  margin: 2.25rem 0 0.75rem;
   color: var(--accent);
   font-size: 1.5rem;
 
@@ -69,6 +69,11 @@ code {
   border-radius: 0.25rem;
   background: rgba($accent-3, 0.1);
   color: var(--accent-3);
+}
+
+a > code {
+  background: rgba($accent, 0.08);
+  color: inherit;
 }
 
 pre {
@@ -106,6 +111,15 @@ th {
 
 td { color: var(--muted); }
 
+// Narrow screens: a wide table scrolls inside itself, not the page.
+@media (max-width: 40rem) {
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
 ul { color: var(--muted); }
 
 // ---- Shell ----
@@ -132,9 +146,18 @@ ul { color: var(--muted); }
     font-family: $font-mono;
     font-size: 0.9rem;
 
+    white-space: nowrap;
+
     &:hover,
     &.is-active { color: var(--accent); }
   }
+}
+
+.site-nav__links { gap: 1.5rem; }
+
+@media (max-width: 40rem) {
+  .site-nav a { font-size: 0.8rem; }
+  .site-nav__links { gap: 0.9rem; }
 }
 
 .brand {
@@ -144,7 +167,7 @@ ul { color: var(--muted); }
   span { color: var(--accent); }
 }
 
-.site-main { padding-bottom: 4rem; }
+.site-main { padding-bottom: 2.5rem; }
 
 .site-footer {
   padding: 2rem 0;
@@ -159,7 +182,7 @@ ul { color: var(--muted); }
 .hero {
   position: relative;
   overflow: hidden;
-  padding: 5rem 0 4rem;
+  padding: 3.5rem 0 1.5rem;
 }
 
 .hero__content {
@@ -199,15 +222,22 @@ ul { color: var(--muted); }
 // Faint "ciphertext" hex behind the hero (filled by site.js).
 .hex-stream {
   position: absolute;
-  inset: 0 0 0 45%;
+  inset: 0 0 0 55%;
   overflow: hidden;
-  color: rgba($accent-2, 0.22);
+  color: rgba($accent-2, $hex-alpha);
   font-family: $font-mono;
   font-size: 0.8rem;
   line-height: 1.4;
   word-break: break-all;
   pointer-events: none;
-  mask-image: linear-gradient(90deg, transparent, #000 40%);
+  // Fades in from the left and out at the top and bottom edges.
+  mask-image:
+    linear-gradient(90deg, transparent, #000 40%),
+    linear-gradient(transparent, #000 15%, #000 85%, transparent);
+  mask-composite: intersect;
+
+  // On phones it would sit behind the text.
+  @media (max-width: 48rem) { display: none; }
 }
 
 .button {
@@ -267,9 +297,12 @@ ul { color: var(--muted); }
 .checklist {
   padding: 0;
   list-style: none;
+  columns: 2 22rem;
+  column-gap: 2rem;
 
   li {
     padding: 0.25rem 0;
+    break-inside: avoid;
 
     &::before {
       content: "[ok] ";
@@ -280,7 +313,7 @@ ul { color: var(--muted); }
   }
 }
 
-.prose { max-width: 48rem; }
+.prose { max-width: 56rem; }
 
 .references {
   padding: 0;

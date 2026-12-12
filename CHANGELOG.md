@@ -9,6 +9,18 @@ Completed tasks, newest entry at the top, dated. `specdev task done` adds an ent
 - files touched / decisions locked
 -->
 
+## 2026-12-12 — Release 0.2.0
+
+- Formal verification: Creusot proves `add_mod`, `sub_mod` and `mul_shoup`; Kani proves the bit-level facts and CRT reconstruction without overflow (`just verify`). Tasks `h4hx`, `yihu`, `rvni`.
+- Fix: `crt_reconstruct` no longer overflows for large primes; `mod_inverse` is public and exact for all `u64` moduli (`extended_gcd` removed). Task `7oid`.
+- Rust 1.100 toolchain (`brix`); project website on GitHub Pages (`bxyz`).
+- Packaging: crates.io metadata, an `include` list (81 files), `rand_chacha` moved to dev-dependencies, unused `tracing`, `crypto-bigint` and `tracing-subscriber` removed. Releases now publish on `v*` tag push after the verification workflow passes. Task `6hjw`.
+
+## 2026-12-12 — Landing website (0.2.0)
+
+- Project website (Zola, SCSS, scanlines and CSS animations; Home and Getting started) deployed to GitHub Pages by Actions on push to `main`.
+- Task `bxyz`; source: operator 2026-12-11
+
 ## 2026-12-12 — Fix crt_reconstruct overflow
 
 - Fixed the `crt_reconstruct` overflow and unified `mod_inverse` (exact for all `u64` moduli); Kani proves no overflow for large primes.

@@ -35,7 +35,7 @@ Active cleanup task0037: review every repository-owned file with the operator, m
 
 ## Next
 
-**Decided 2026-12-11:** formal verification uses **Creusot + Kani**; toolchain moves to Rust **`1.100`**. Release 0.2.0 = verification setup + landing site (Zola, GitHub Pages); `brix`, `yihu`, `rvni`, `7oid` done, next `bxyz`, then `6hjw`.
+**Decided 2026-12-11:** formal verification uses **Creusot + Kani**; toolchain moves to Rust **`1.100`**. Release 0.2.0 = verification setup + landing site (Zola, GitHub Pages); all done except `6hjw` (code done; waits on the operator's tag push, publishing only on `v*` tags).
 
 Next: 0055 (encrypted linear regression) drafted for review; unblock and resume 0037 (file review; roadmap item: move `recurrence.rs` out of the library). Bench results: `specs/benchmarks.md`. Research: 0023/0024/0025, `specs/research/large-degree-bootstrap.md`.
 
