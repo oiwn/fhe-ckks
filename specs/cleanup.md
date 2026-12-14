@@ -22,7 +22,7 @@ Static review of the ring, CKKS operations, tests, package and release paths. Th
 
 **Settle rescaling first** (`z2f4`). The [M2.6 roadmap](roadmap.md) specifies nearest rounding. [`RnsPoly::rescale`](../src/rings/backends/rns_ntt/poly.rs) subtracts a nonnegative remainder, giving floor division modulo the remaining product. With divisor `113`, inputs `[-1, 56, 57, 226]` yield `[-1, 0, 0, 2]` today and `[0, 0, 1, 2]` with nearest rounding. The exact-multiple test cannot distinguish them.
 
-I would **match floor division initially** and evaluate a change to nearest rounding separately against the numerical suite. Keep the scale update identical in either case. This is a proposal pending review.
+**Decided 2026-12-14:** the reference backend uses nearest rounding; `rns_ntt` keeps floor until a separate change validated on the numerical suite. The scale update is identical in either case. Contract and fixtures: [reference-ring.md](research/reference-ring.md).
 
 - **Representation.** Start with an optional coefficient-domain backend at `N = 8, 16, 32`. Keep the ordered divisors and one product modulus per shared level. Use schoolbook multiplication with `X^N = -1`. [`BoxedUint`](https://docs.rs/crypto-bigint/latest/crypto_bigint/struct.BoxedUint.html) with `alloc` has fixed precision chosen at runtime. Widen products and reduce each accumulation modulo the product. Wrapping at the limb width gives a different ring.
 

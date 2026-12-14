@@ -9,6 +9,36 @@ Completed tasks, newest entry at the top, dated. `specdev task done` adds an ent
 - files touched / decisions locked
 -->
 
+## 2026-12-14 — Website art pass: ring torus, parallax, cypherpunk layer
+
+- Website art pass: ring torus with roots of unity, scroll parallax, glitch headline, cypherpunk layer and Voronoi glow, every effect behind a knob and reduced-motion guard.
+- Task `w4qe`
+
+## 2026-12-14 — Specify the crypto-bigint reference backend and cross-backend checks
+
+- Specify the crypto-bigint reference backend (nearest-rounding rescale, operator decision 2026-12-14) with exact ring fixtures, a beyond-u128 residue check and plaintext-based CKKS checks.
+- Task `z2f4`; source: specs/cleanup.md
+
+## 2026-12-14 — Reject malformed or incompatible key-switch inputs in release builds
+
+- Add `KeySwitchingKey::try_switch` to reject malformed vectors and mismatched contexts, and route `switch` through the same checks.
+- Task `k7ay`; source: specs/cleanup.md
+
+## 2026-12-14 — Make CKKS accuracy tests fail on missing or non-finite slots
+
+- Require complete, finite slot vectors in multiplication and bootstrap accuracy tests to prevent false passes on truncated or non-finite results.
+- Task `3hau`; source: specs/cleanup.md
+
+## 2026-12-14 — Reject repeated primes when building an RNS basis
+
+- Reject repeated RNS primes with a typed error during basis construction, before rescaling can attempt to invert zero.
+- Task `zhpt`; source: specs/cleanup.md
+
+## 2026-12-14 — Finish the fhe-ckks repository rename and repair GitHub Pages
+
+- Renamed the project to FHE-CKKS and updated Zola, the README and Cargo metadata for the new GitHub Pages path while keeping the published `toy-heaan-ckks` package name.
+- Task `lqu6`; source: specs/cleanup.md
+
 ## 2026-12-13 — Prepare release 0.2.0
 
 - toy-heaan-ckks 0.2.0 is on crates.io and docs.rs (2026-12-12), published by `publish.yml` on the `v0.2.0` tag after the full Kani + Creusot chain. CI runs on Node 24 actions, Creusot runs in prove mode, and the docs job fails on doc warnings.

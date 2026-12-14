@@ -1,6 +1,6 @@
 # Current Task Context: Publication review: architecture, code, docs
 
-Active task: w4qe
+Active task: 2wbv
 
 ## Plan
 
@@ -33,10 +33,12 @@ Active task: w4qe
 
 Legacy review 0037 remains open for a [file-by-file review](research/file-review.md) with the operator, including the proposed recurrence move. The current pass is a targeted review.
 
+- **Decided 2026-12-14:** reference backend rescale rounds to nearest; `rns_ntt` stays floor for now ([contract](research/reference-ring.md)).
+
 ## Next
 
-Finish the website screenshot review and check the fallback without `animation-timeline` in `w4qe`. The Zola landing site (`bxyz`) and `0.2.0` release (`6hjw`, Rust `1.100`, Creusot + Kani) are complete.
+Round 3: `2wbv` (rustfft), `ckcw`. Research `di2v` (RNS rounding) is drafted.
 
-The operator requested [Pages and branding](cleanup.md#repository-rename-and-public-api) in `lqu6` alongside `w4qe`. Specdev keeps `lqu6` at `ready`. Retain the published package name. Rescale remains open. Wasm feasibility is `5jjo`, Anneal evaluation is `ckcw`.
+Live Pages still needs a check once the rename reaches `main` (closed with `w4qe` unverified). Retain the published package name. Wasm feasibility is `5jjo`, Anneal evaluation is `ckcw`.
 
 Legacy references include 0013 (Sage), 0015-0022 (tooling, tracing, benchmarks, accelerators and reference backend), 0023-0025 (research), 0034/0035 (demo) and 0055 (linear regression). See [benchmarks](benchmarks.md) and [large-degree research](research/large-degree-bootstrap.md).
