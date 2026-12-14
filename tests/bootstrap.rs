@@ -19,6 +19,92 @@ fn pow2(exponent: i32) -> Scale {
     Scale::power_of_two(exponent).unwrap()
 }
 
+/// Require one finite actual slot per expected slot.
+///
+/// Rejects short or empty decodes before `zip` can truncate them and rejects
+/// non-finite real or imaginary parts before any `f64::max` fold can drop NaN.
+fn assert_aligned_slots(actual: &[Complex64], expected: &[Complex64]) {
+    assert_eq!(
+        actual.len(),
+        expected.len(),
+        "slot count mismatch: got {}, expected {}",
+        actual.len(),
+        expected.len()
+    );
+    assert!(
+        !expected.is_empty(),
+        "slot comparison needs at least one slot"
+    );
+    assert!(
+        actual
+            .iter()
+            .chain(expected.iter())
+            .all(|slot| slot.re.is_finite() && slot.im.is_finite()),
+        "slot comparison requires finite real and imaginary components"
+    );
+}
+
+/// Maximum per-slot error over aligned, finite complex slot vectors.
+fn max_slot_error(actual: &[Complex64], expected: &[Complex64]) -> f64 {
+    assert_aligned_slots(actual, expected);
+    actual
+        .iter()
+        .zip(expected)
+        .map(|(a, b)| (*a - *b).norm())
+        .fold(0f64, f64::max)
+}
+
+#[test]
+#[should_panic(expected = "slot count mismatch")]
+fn max_slot_error_rejects_short_output() {
+    max_slot_error(
+        &[Complex64::new(1.0, 0.0)],
+        &[Complex64::new(1.0, 0.0), Complex64::new(2.0, 0.0)],
+    );
+}
+
+#[test]
+#[should_panic(expected = "at least one slot")]
+fn max_slot_error_rejects_empty_output() {
+    max_slot_error(&[], &[]);
+}
+
+#[test]
+#[should_panic(expected = "finite real and imaginary")]
+fn max_slot_error_rejects_nan_real() {
+    max_slot_error(
+        &[Complex64::new(f64::NAN, 0.0)],
+        &[Complex64::new(1.0, 0.0)],
+    );
+}
+
+#[test]
+#[should_panic(expected = "finite real and imaginary")]
+fn max_slot_error_rejects_nan_imaginary() {
+    max_slot_error(
+        &[Complex64::new(1.0, f64::NAN)],
+        &[Complex64::new(1.0, 0.0)],
+    );
+}
+
+#[test]
+#[should_panic(expected = "finite real and imaginary")]
+fn max_slot_error_rejects_infinite_real() {
+    max_slot_error(
+        &[Complex64::new(f64::INFINITY, 0.0)],
+        &[Complex64::new(1.0, 0.0)],
+    );
+}
+
+#[test]
+#[should_panic(expected = "finite real and imaginary")]
+fn max_slot_error_rejects_infinite_imaginary() {
+    max_slot_error(
+        &[Complex64::new(1.0, f64::NEG_INFINITY)],
+        &[Complex64::new(1.0, 0.0)],
+    );
+}
+
 fn assert_same<const N: usize>(
     left: &Ciphertext<RnsPoly<N>, N>,
     right: &Ciphertext<RnsPoly<N>, N>,
@@ -105,6 +191,7 @@ fn suite<const N: usize>() {
                     &fresh,
                     &secret.mod_switch_to(fresh.level()).unwrap(),
                 ));
+                assert_aligned_slots(&decoded, &values);
                 for (a, b) in decoded.iter().zip(&values) {
                     assert!((*a - *b).norm() < 1e-3);
                 }
@@ -156,6 +243,8 @@ fn suite<const N: usize>() {
                     &squared,
                     &secret.mod_switch_to(squared.level()).unwrap(),
                 ));
+                assert_aligned_slots(&actual, &expected);
+                assert_aligned_slots(&before, &expected);
                 for ((a, want), prior) in actual.iter().zip(&expected).zip(before) {
                     assert!(
                         (*a - *want).norm() < 1e-3,
@@ -271,6 +360,7 @@ fn multi_group<const N: usize>() {
                 let sk = secret.mod_switch_to(refreshed.level()).unwrap();
                 let actual =
                     encoder.decode_complex(&CkksEngine::decrypt(&refreshed, &sk));
+                assert_aligned_slots(&actual, &expected);
                 for (a, want) in actual.iter().zip(&expected) {
                     assert!(
                         (*a - *want).norm() < 1e-3,
@@ -353,11 +443,7 @@ fn smoke<const N: usize>(
         let sk = secret.mod_switch_to(refreshed.level()).unwrap();
         let actual = CkksEncoder::new(refreshed.scale)
             .decode_complex(&CkksEngine::decrypt(&refreshed, &sk));
-        let error = actual
-            .iter()
-            .zip(&expected)
-            .map(|(a, b)| (*a - *b).norm())
-            .fold(0f64, f64::max);
+        let error = max_slot_error(&actual, &expected);
         // Shown with `--nocapture`; the validation matrix records these.
         println!(
             "smoke N={N} primes={} weight={} poly={} angles={} cycle={cycle} \
@@ -453,6 +539,7 @@ fn check_automorphisms<const N: usize>(
         let key = RotationKey::generate(secret, offset, 3.2f64.sqrt(), rng);
         let actual = encoder
             .decode_complex(&CkksEngine::decrypt(&initial.rotate(&key), secret));
+        assert_aligned_slots(&actual, values);
         for (j, a) in actual.iter().enumerate() {
             assert!(
                 (*a - values
@@ -468,6 +555,7 @@ fn check_automorphisms<const N: usize>(
         &initial.conjugate(&key).unwrap(),
         secret,
     ));
+    assert_aligned_slots(&actual, values);
     for (a, v) in actual.iter().zip(values) {
         assert!((*a - v.conj()).norm() < 1e-3);
     }

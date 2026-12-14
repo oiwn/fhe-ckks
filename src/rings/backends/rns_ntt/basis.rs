@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use num_bigint::BigUint;
@@ -158,8 +159,9 @@ impl<const DEGREE: usize> RnsBasis<DEGREE> {
     /// Builds the basis for `moduli` together with its chain of lower levels.
     ///
     /// # Errors
-    /// Returns an error if `moduli` is empty or holds a modulus that is not
-    /// NTT-friendly for `DEGREE`.
+    /// Returns an error if `moduli` is empty, holds a modulus that is not
+    /// NTT-friendly for `DEGREE`, or repeats a modulus. Moduli are validated
+    /// before duplicates are checked, so per-modulus errors keep precedence.
     pub fn new(moduli: Vec<u64>) -> RnsNttResult<Self> {
         if moduli.is_empty() {
             return Err(RnsNttError::EmptyBasis);
@@ -167,6 +169,16 @@ impl<const DEGREE: usize> RnsBasis<DEGREE> {
         let mut ntt_tables = Vec::with_capacity(moduli.len());
         for &modulus in &moduli {
             ntt_tables.push(NttTable::new(modulus)?);
+        }
+
+        // A repeated prime breaks rescale: dropping the last channel would
+        // leave another channel with the same modulus, so dividing by it
+        // would invert zero. Reject it before building the level chain.
+        let mut seen = HashSet::with_capacity(moduli.len());
+        for &modulus in &moduli {
+            if !seen.insert(modulus) {
+                return Err(RnsNttError::DuplicateModulus { modulus });
+            }
         }
 
         // Build bottom-up: level 1 first, each level linking to the one below.
@@ -361,6 +373,9 @@ pub(super) fn reverse_bits(value: usize, bit_count: usize) -> usize {
 
 #[cfg(test)]
 mod tests {
+    use crate::rings::backends::rns_ntt::poly::RnsPoly;
+    use crate::rings::traits::PolyRing;
+
     use super::*;
 
     #[test]
@@ -418,6 +433,46 @@ mod tests {
             RnsBasis::<8>::new(vec![]),
             Err(RnsNttError::EmptyBasis)
         ));
+    }
+
+    #[test]
+    fn rejects_two_identical_moduli() {
+        assert_eq!(
+            RnsBasis::<8>::new(vec![17, 17]).unwrap_err(),
+            RnsNttError::DuplicateModulus { modulus: 17 }
+        );
+    }
+
+    #[test]
+    fn rejects_repeat_after_a_valid_prefix() {
+        assert_eq!(
+            RnsBasis::<8>::new(vec![17, 97, 17]).unwrap_err(),
+            RnsNttError::DuplicateModulus { modulus: 17 }
+        );
+    }
+
+    #[test]
+    fn invalid_modulus_error_precedes_duplicate_detection() {
+        // Moduli are validated before duplicates, so 19 wins over the
+        // repeated 17.
+        assert_eq!(
+            RnsBasis::<8>::new(vec![17, 17, 19]).unwrap_err(),
+            RnsNttError::NonNttFriendlyModulus {
+                modulus: 19,
+                degree: 8
+            }
+        );
+    }
+
+    #[test]
+    fn rescale_by_last_prime_lands_on_shared_level() {
+        // Last prime is 17, so 51 = 3 * 17 rescales to exactly 3.
+        let basis = Arc::new(RnsBasis::<8>::new(vec![97, 17]).unwrap());
+        let rescaled = RnsPoly::<8>::from_coeffs(&[51; 8], &basis)
+            .rescale()
+            .unwrap();
+        assert_eq!(rescaled.to_coeffs(), [3; 8]);
+        assert!(Arc::ptr_eq(rescaled.basis(), basis.next().unwrap()));
     }
 
     #[test]

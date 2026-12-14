@@ -8,8 +8,8 @@ description = "Run the narrated CKKS examples, add the crate to a project, and r
 Every step of the scheme has a runnable example that narrates what happens and checks itself against plain `f64` math.
 
 ```bash
-git clone https://github.com/oiwn/toy-heaan-ckks
-cd toy-heaan-ckks
+git clone https://github.com/oiwn/fhe-ckks
+cd fhe-ckks
 cargo run --example encrypt_add                 # encode, encrypt, add, decrypt
 cargo run --release --example bootstrap_demo    # refresh a ciphertext
 ```
@@ -18,22 +18,24 @@ Add `--release` for the bootstrap examples and the large-degree ones (N = 8192).
 
 | Step | Example | Shows |
 |---|---|---|
-| Encoding | [`encode_decode`](https://github.com/oiwn/toy-heaan-ckks/blob/main/examples/encode_decode.rs) | Slots to polynomial and back, scale precision |
-| Keys | [`keys`](https://github.com/oiwn/toy-heaan-ckks/blob/main/examples/keys.rs) | Secret, public and relinearization keys |
-| Add | [`encrypt_add`](https://github.com/oiwn/toy-heaan-ckks/blob/main/examples/encrypt_add.rs) | Encrypt, add, decrypt, decode |
-| Multiply | [`encrypt_mul`](https://github.com/oiwn/toy-heaan-ckks/blob/main/examples/encrypt_mul.rs) | Multiply, relinearize, rescale |
-| Levels | [`mod_switch`](https://github.com/oiwn/toy-heaan-ckks/blob/main/examples/mod_switch.rs) | Mod switch vs rescale; align levels before adding |
-| Key switch | [`key_switch`](https://github.com/oiwn/toy-heaan-ckks/blob/main/examples/key_switch.rs) | Move a ciphertext to another secret key |
-| Rotate | [`rotation_demo`](https://github.com/oiwn/toy-heaan-ckks/blob/main/examples/rotation_demo.rs) | Slot rotation |
-| Conjugate | [`conjugation`](https://github.com/oiwn/toy-heaan-ckks/blob/main/examples/conjugation.rs) | Split real and imaginary parts |
-| Depth | [`horner_chain`](https://github.com/oiwn/toy-heaan-ckks/blob/main/examples/horner_chain.rs) | Multi-level polynomial over 4096 slots |
-| Bootstrap | [`bootstrap_stages`](https://github.com/oiwn/toy-heaan-ckks/blob/main/examples/bootstrap_stages.rs) | ModRaise, CoeffsToSlots, EvalMod, SlotsToCoeffs |
-| Bootstrap | [`bootstrap_demo`](https://github.com/oiwn/toy-heaan-ckks/blob/main/examples/bootstrap_demo.rs) | Refresh, multiply, refresh again |
-| Application | [`sensor_std_dev`](https://github.com/oiwn/toy-heaan-ckks/tree/main/examples/sensor_std_dev) | Encrypted standard deviation |
-| Approximation | [`sqrt_chebyshev_plain`](https://github.com/oiwn/toy-heaan-ckks/blob/main/examples/sqrt_chebyshev_plain.rs) | Chebyshev approximation of `sqrt(x)` |
-| Arithmetic | [`modmul_methods`](https://github.com/oiwn/toy-heaan-ckks/blob/main/examples/modmul_methods.rs) | `u128`, Barrett and Shoup modular multiplication |
+| Encoding | [`encode_decode`](https://github.com/oiwn/fhe-ckks/blob/main/examples/encode_decode.rs) | Slots to polynomial and back, scale precision |
+| Keys | [`keys`](https://github.com/oiwn/fhe-ckks/blob/main/examples/keys.rs) | Secret, public and relinearization keys |
+| Add | [`encrypt_add`](https://github.com/oiwn/fhe-ckks/blob/main/examples/encrypt_add.rs) | Encrypt, add, decrypt, decode |
+| Multiply | [`encrypt_mul`](https://github.com/oiwn/fhe-ckks/blob/main/examples/encrypt_mul.rs) | Multiply, relinearize, rescale |
+| Levels | [`mod_switch`](https://github.com/oiwn/fhe-ckks/blob/main/examples/mod_switch.rs) | Mod switch vs rescale; align levels before adding |
+| Key switch | [`key_switch`](https://github.com/oiwn/fhe-ckks/blob/main/examples/key_switch.rs) | Move a ciphertext to another secret key |
+| Rotate | [`rotation_demo`](https://github.com/oiwn/fhe-ckks/blob/main/examples/rotation_demo.rs) | Slot rotation |
+| Conjugate | [`conjugation`](https://github.com/oiwn/fhe-ckks/blob/main/examples/conjugation.rs) | Split real and imaginary parts |
+| Depth | [`horner_chain`](https://github.com/oiwn/fhe-ckks/blob/main/examples/horner_chain.rs) | Multi-level polynomial over 4096 slots |
+| Bootstrap | [`bootstrap_stages`](https://github.com/oiwn/fhe-ckks/blob/main/examples/bootstrap_stages.rs) | ModRaise, CoeffsToSlots, EvalMod, SlotsToCoeffs |
+| Bootstrap | [`bootstrap_demo`](https://github.com/oiwn/fhe-ckks/blob/main/examples/bootstrap_demo.rs) | Refresh, multiply, refresh again |
+| Application | [`sensor_std_dev`](https://github.com/oiwn/fhe-ckks/tree/main/examples/sensor_std_dev) | Encrypted standard deviation |
+| Approximation | [`sqrt_chebyshev_plain`](https://github.com/oiwn/fhe-ckks/blob/main/examples/sqrt_chebyshev_plain.rs) | Chebyshev approximation of `sqrt(x)` |
+| Arithmetic | [`modmul_methods`](https://github.com/oiwn/fhe-ckks/blob/main/examples/modmul_methods.rs) | `u128`, Barrett and Shoup modular multiplication |
 
 ## Use it in your code
+
+FHE-CKKS is published on crates.io as `toy-heaan-ckks`, so the crate and import names below use that name.
 
 ```toml
 [dependencies]

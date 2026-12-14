@@ -2,8 +2,9 @@
 //! will mirror the FHE Textbook Vandermonde/special FFT flow while keeping the
 //! logic reusable for future optimizations.
 
-use rustfft::num_complex::Complex64;
 use std::f64::consts::PI;
+
+use num_complex::Complex64;
 
 fn pow_mod(mut base: u64, mut exp: u64, modulus: u64) -> u64 {
     let mut acc = 1u64;

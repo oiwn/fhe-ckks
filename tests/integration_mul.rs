@@ -78,12 +78,53 @@ fn mul_and_rescale(
 }
 
 /// Maximum absolute element-wise error between two equal-length slices.
+///
+/// Rejects short or empty outputs and non-finite values up front: `zip`
+/// would otherwise truncate silently and `f64::max` ignores NaN, so a broken
+/// decode could otherwise pass with an error of zero.
 fn max_abs_err(expected: &[f64], actual: &[f64]) -> f64 {
+    assert!(!expected.is_empty(), "error check needs at least one slot");
+    assert_eq!(
+        expected.len(),
+        actual.len(),
+        "error check needs one actual value per expected slot"
+    );
+    assert!(
+        expected
+            .iter()
+            .chain(actual.iter())
+            .all(|value| value.is_finite()),
+        "error check requires finite expected and actual values"
+    );
     expected
         .iter()
         .zip(actual)
         .map(|(e, g)| (e - g).abs())
         .fold(0f64, f64::max)
+}
+
+#[test]
+#[should_panic(expected = "one actual value per expected slot")]
+fn max_abs_err_rejects_short_output() {
+    max_abs_err(&[1.0, 2.0], &[1.0]);
+}
+
+#[test]
+#[should_panic(expected = "at least one slot")]
+fn max_abs_err_rejects_empty_output() {
+    max_abs_err(&[], &[]);
+}
+
+#[test]
+#[should_panic(expected = "finite expected and actual values")]
+fn max_abs_err_rejects_nan() {
+    max_abs_err(&[1.0, 1.0, 1.0], &[1.0, f64::NAN, 1.0]);
+}
+
+#[test]
+#[should_panic(expected = "finite expected and actual values")]
+fn max_abs_err_rejects_infinity() {
+    max_abs_err(&[1.0], &[f64::INFINITY]);
 }
 
 // ── Test 1: single multiplication, large primes ───────────────────────────────

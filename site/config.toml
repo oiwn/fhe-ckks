@@ -1,7 +1,7 @@
-# Project site for toy-heaan-ckks, deployed to GitHub Pages
+# Project site for FHE-CKKS, deployed to GitHub Pages
 # (.github/workflows/site.yml). Locally: `just site-serve`.
-base_url = "https://oiwn.github.io/toy-heaan-ckks"
-title = "Toy HEAAN-CKKS"
+base_url = "https://oiwn.github.io/fhe-ckks"
+title = "FHE-CKKS"
 description = "Experimental Rust framework for CKKS homomorphic encryption: compute on encrypted real numbers, with a formally verified arithmetic core."
 
 # Zola compiles sass/main.scss -> main.css; no node or Tailwind needed.
@@ -17,7 +17,7 @@ external_links_target_blank = true
 theme = "nord"
 
 [extra]
-repo_url = "https://github.com/oiwn/toy-heaan-ckks"
+repo_url = "https://github.com/oiwn/fhe-ckks"
 docs_url = "https://docs.rs/toy-heaan-ckks"
 crate_url = "https://crates.io/crates/toy-heaan-ckks"
 

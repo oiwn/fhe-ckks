@@ -9,7 +9,9 @@
 use rand::Rng;
 
 use crate::PolyRing;
+use crate::ckks::errors::{CkksError, CkksResult};
 use crate::ckks::keys::SecretKey;
+use crate::rings::RingError;
 
 /// Digit width for base-2^`DIGIT_BITS` gadget decomposition.
 ///
@@ -84,13 +86,63 @@ impl<P: PolyRing<DEGREE>, const DEGREE: usize> KeySwitchingKey<P, DEGREE> {
     /// Every digit coefficient is below `2^DIGIT_BITS`, which keeps the noise
     /// picked up from the key errors small regardless of the modulus size.
     /// `d` must sit at the key's level.
+    ///
+    /// This is a fail-fast wrapper around [`Self::try_switch`].
+    ///
+    /// # Panics
+    /// Panics if the key's gadget vectors are malformed (wrong length or a
+    /// foreign context) or if `d` sits at another level. Call
+    /// [`Self::try_switch`] to handle those cases as errors.
     pub fn switch(&self, d: &P) -> (P, P) {
+        self.try_switch(d)
+            .expect("key switch: level, context or gadget length mismatch")
+    }
+
+    /// Fallible form of [`Self::switch`]; returns the same output.
+    ///
+    /// Before decomposing `d` or doing any ring arithmetic, this checks that
+    /// `a.len()` and `b.len()` both equal
+    /// `P::gadget_len(d.context(), DIGIT_BITS)` and that every key component
+    /// shares `d`'s context. Adjacent levels can have the same gadget count,
+    /// so the context check -- not the length check -- is what rejects a key
+    /// from another level. The backend contract for [`PolyRing::decompose`]
+    /// guarantees exactly `gadget_len` terms; if a backend violates it, the
+    /// mismatch is reported instead of silently dropping terms.
+    ///
+    /// # Errors
+    /// - [`CkksError::GadgetLengthMismatch`] if either gadget vector has the
+    ///   wrong number of terms for `d`'s level.
+    /// - [`RingError::IncompatibleContext`] if any `a[k]` or `b[k]` lives in
+    ///   another context.
+    /// - [`CkksError::InvalidParameter`] if the backend's `decompose`
+    ///   returns the wrong number of terms.
+    pub fn try_switch(&self, d: &P) -> CkksResult<(P, P)> {
+        let expected = P::gadget_len(d.context(), DIGIT_BITS);
+        if self.a.len() != expected || self.b.len() != expected {
+            return Err(CkksError::GadgetLengthMismatch {
+                expected,
+                a_len: self.a.len(),
+                b_len: self.b.len(),
+            });
+        }
+        if !self
+            .a
+            .iter()
+            .chain(&self.b)
+            .all(|key_poly| d.same_context(key_poly))
+        {
+            return Err(RingError::IncompatibleContext.into());
+        }
+
         let digits = d.decompose(DIGIT_BITS);
-        debug_assert_eq!(
-            digits.len(),
-            self.a.len(),
-            "key switch: key generated at another level"
-        );
+        if digits.len() != expected {
+            return Err(CkksError::InvalidParameter {
+                message: format!(
+                    "backend decompose returned {} terms, expected {expected}",
+                    digits.len()
+                ),
+            });
+        }
 
         let mut c0 = P::zero(d.context());
         let mut c1 = P::zero(d.context());
@@ -103,7 +155,7 @@ impl<P: PolyRing<DEGREE>, const DEGREE: usize> KeySwitchingKey<P, DEGREE> {
             ta *= a_k;
             c1 += &ta;
         }
-        (c0, c1)
+        Ok((c0, c1))
     }
 }
 
@@ -140,13 +192,62 @@ mod tests {
     ) -> i64 {
         let ksk = KeySwitchingKey::generate(sk, s_old, 3.2, rng);
         let d = RnsPoly::sample_uniform(basis, rng);
-        let (c0, mut lhs) = ksk.switch(&d);
+        let (c0, mut lhs) = ksk.try_switch(&d).expect("generated key is valid");
         lhs *= &sk.poly;
         lhs += &c0;
         let mut want = d;
         want *= s_old;
         lhs -= &want;
         lhs.to_coeffs().iter().map(|c| c.abs()).max().unwrap()
+    }
+
+    /// A generated key and a uniform `d` at the key's level.
+    fn key_and_input(
+        basis: &Arc<RnsBasis<N>>,
+        sk: &SecretKey<RnsPoly<N>, N>,
+        rng: &mut ChaCha20Rng,
+    ) -> (KeySwitchingKey<RnsPoly<N>, N>, RnsPoly<N>) {
+        let ksk = KeySwitchingKey::generate(sk, &sk.poly, 3.2, rng);
+        let d = RnsPoly::sample_uniform(basis, rng);
+        (ksk, d)
+    }
+
+    fn expected_terms(basis: &Arc<RnsBasis<N>>) -> usize {
+        RnsPoly::gadget_len(basis, DIGIT_BITS)
+    }
+
+    /// Asserts `try_switch` reports the exact gadget counts.
+    fn assert_length_error(
+        ksk: &KeySwitchingKey<RnsPoly<N>, N>,
+        d: &RnsPoly<N>,
+        expected: usize,
+        a_len: usize,
+        b_len: usize,
+    ) {
+        match ksk.try_switch(d) {
+            Err(CkksError::GadgetLengthMismatch {
+                expected: got_expected,
+                a_len: got_a,
+                b_len: got_b,
+            }) => {
+                assert_eq!(
+                    (got_expected, got_a, got_b),
+                    (expected, a_len, b_len),
+                    "GadgetLengthMismatch fields"
+                );
+            }
+            other => panic!("expected GadgetLengthMismatch, got {other:?}"),
+        }
+    }
+
+    fn assert_incompatible_context(
+        ksk: &KeySwitchingKey<RnsPoly<N>, N>,
+        d: &RnsPoly<N>,
+    ) {
+        match ksk.try_switch(d) {
+            Err(CkksError::Ring(RingError::IncompatibleContext)) => {}
+            other => panic!("expected IncompatibleContext, got {other:?}"),
+        }
     }
 
     // Noise bound: 6 terms * N * 2^20 (digit) * ~20 (error) < 2^32, far
@@ -168,5 +269,109 @@ mod tests {
         let s_rot = sk.poly.rotate_slots(3);
         let residual = switch_residual(&basis, &sk, &s_rot, &mut rng);
         assert!(residual < NOISE_BOUND, "residual {residual}");
+    }
+
+    #[test]
+    fn try_switch_matches_switch_on_generated_key() {
+        let (basis, sk, mut rng) = setup();
+        let (ksk, d) = key_and_input(&basis, &sk, &mut rng);
+        let checked = ksk.try_switch(&d).expect("generated key is valid");
+        let fail_fast = ksk.switch(&d);
+        // Raw components can exceed i64; subtracting makes the centered
+        // coefficients small, so the difference is exactly zero.
+        let mut diff0 = checked.0.clone();
+        diff0 -= &fail_fast.0;
+        assert_eq!(diff0.to_coeffs(), [0i64; N]);
+        let mut diff1 = checked.1.clone();
+        diff1 -= &fail_fast.1;
+        assert_eq!(diff1.to_coeffs(), [0i64; N]);
+    }
+
+    // Release-mode regressions: malformed vectors must never be silently
+    // zipped short. These also run without debug assertions.
+    #[test]
+    fn short_or_long_gadget_vectors_report_lengths() {
+        let (basis, sk, mut rng) = setup();
+        let (ksk, d) = key_and_input(&basis, &sk, &mut rng);
+        let expected = expected_terms(&basis);
+
+        let mut short_a = ksk.clone();
+        short_a.a.pop();
+        assert_length_error(&short_a, &d, expected, expected - 1, expected);
+
+        let mut long_a = ksk.clone();
+        long_a.a.push(RnsPoly::sample_uniform(&basis, &mut rng));
+        assert_length_error(&long_a, &d, expected, expected + 1, expected);
+
+        let mut short_b = ksk.clone();
+        short_b.b.pop();
+        assert_length_error(&short_b, &d, expected, expected, expected - 1);
+
+        let mut long_b = ksk.clone();
+        long_b.b.push(RnsPoly::sample_uniform(&basis, &mut rng));
+        assert_length_error(&long_b, &d, expected, expected, expected + 1);
+
+        let message = short_a.try_switch(&d).unwrap_err().to_string();
+        assert!(message.contains("expected"), "{message}");
+        assert!(message.contains("a.len() ="), "{message}");
+        assert!(message.contains("b.len() ="), "{message}");
+    }
+
+    #[test]
+    fn foreign_equal_parameters_context_in_later_term_is_rejected() {
+        let (basis, sk, mut rng) = setup();
+        let (ksk, d) = key_and_input(&basis, &sk, &mut rng);
+        let foreign =
+            Arc::new(RnsBasis::new(generate_primes(30, 3, N as u64)).unwrap());
+        assert_eq!(foreign.moduli(), basis.moduli());
+        assert!(!Arc::ptr_eq(&foreign, &basis));
+
+        let mut foreign_a = ksk.clone();
+        let last = foreign_a.a.len() - 1;
+        foreign_a.a[last] = RnsPoly::sample_uniform(&foreign, &mut rng);
+        assert_incompatible_context(&foreign_a, &d);
+
+        let mut foreign_b = ksk.clone();
+        let last = foreign_b.b.len() - 1;
+        foreign_b.b[last] = RnsPoly::sample_uniform(&foreign, &mut rng);
+        assert_incompatible_context(&foreign_b, &d);
+    }
+
+    #[test]
+    fn key_generated_at_another_level_is_rejected() {
+        let (basis, sk, mut rng) = setup();
+        let (ksk, _) = key_and_input(&basis, &sk, &mut rng);
+        let expected = expected_terms(&basis);
+
+        // Key at three channels, input at two: both vectors are too long.
+        let lower = basis.at_level(2).expect("level 2 exists");
+        let d_low = RnsPoly::sample_uniform(&lower, &mut rng);
+        assert_length_error(
+            &ksk,
+            &d_low,
+            expected_terms(&lower),
+            expected,
+            expected,
+        );
+
+        // Key at two channels, input at three: both vectors are too short.
+        let params = SecretKeyParams::new(N / 2).unwrap();
+        let sk_low = SecretKey::generate(&params, &lower, &mut rng).unwrap();
+        let ksk_low =
+            KeySwitchingKey::generate(&sk_low, &sk_low.poly, 3.2, &mut rng);
+        let low_terms = expected_terms(&lower);
+        let d_high = RnsPoly::sample_uniform(&basis, &mut rng);
+        assert_length_error(&ksk_low, &d_high, expected, low_terms, low_terms);
+    }
+
+    #[test]
+    #[should_panic(
+        expected = "key switch: level, context or gadget length mismatch"
+    )]
+    fn switch_wrapper_panics_on_malformed_key() {
+        let (basis, sk, mut rng) = setup();
+        let (mut ksk, d) = key_and_input(&basis, &sk, &mut rng);
+        ksk.b.pop();
+        let _ = ksk.switch(&d);
     }
 }

@@ -1,6 +1,6 @@
 # Current Task Context: Publication review: architecture, code, docs
 
-State: bootstrap chain 0038-0045 done; 0037 (repository review) resumes.
+Active task: 2wbv
 
 ## Plan
 
@@ -17,7 +17,7 @@ State: bootstrap chain 0038-0045 done; 0037 (repository review) resumes.
 
 ## Findings
 
-- **Current audit:** task 0037 (cleanup-and-refactoring, blocked on 0038-0043). Authoritative implemented/remaining checklist: `specs/research/generic-bootstrap.md`; inventory/experiment log: `specs/research/file-review.md`. General encrypted bootstrap is incomplete; fixed-profile checks remain. "Toy" means experimental status, not restricted functionality. Keep default metric thresholds.
+- **Publication audit.** [Current findings and draft IDs](cleanup.md). Bootstrap work 0038-0045 supersedes the fixed-profile findings in the [original checklist](research/generic-bootstrap.md). Keep default metric thresholds. "Toy" describes experimental status.
 - **Historical observations below:** "today" describes the original publication audit, not current code. Negative rotations now use inverse offsets without conjugation; encryption/key noise inconsistency is confirmed and needs a separate numerical decision.
 
 - **Order:** compose first on the concrete `RnsPoly` (0008-0010), then generalize the small, clean ops behind the trait (0011-0012).
@@ -31,12 +31,14 @@ State: bootstrap chain 0038-0045 done; 0037 (repository review) resumes.
 
 ## Context
 
-Active cleanup task0037: review every repository-owned file with the operator, maintain the per-file checklist and agree scoped refactoring tasks. Preserve the publication audit plan and findings above; recheck historical observations against current code. Tasks0034/0035 remain future demo drafts.
+Legacy review 0037 remains open for a [file-by-file review](research/file-review.md) with the operator, including the proposed recurrence move. The current pass is a targeted review.
+
+- **Decided 2026-12-14:** reference backend rescale rounds to nearest; `rns_ntt` stays floor for now ([contract](research/reference-ring.md)).
 
 ## Next
 
-**Decided 2026-12-11:** formal verification uses **Creusot + Kani**; toolchain moves to Rust **`1.100`**. Release 0.2.0 = verification setup + landing site (Zola, GitHub Pages); all done except `6hjw` (code done; waits on the operator's tag push, publishing only on `v*` tags).
+`2wbv` awaits acceptance. `ckcw` waits for an x86-64 Linux host. Research `di2v` (RNS rounding) is drafted.
 
-Next: 0055 (encrypted linear regression) drafted for review; unblock and resume 0037 (file review; roadmap item: move `recurrence.rs` out of the library). Bench results: `specs/benchmarks.md`. Research: 0023/0024/0025, `specs/research/large-degree-bootstrap.md`.
+Live Pages still needs a check once the rename reaches `main` (closed with `w4qe` unverified). Retain the published package name. Wasm feasibility is `5jjo`, Anneal evaluation is `ckcw`.
 
-Other drafts 0015-0022 (wasm, debug tooling, operation benchmarks, SIMD, GPU, Apple NPU, reference backend) wait for operator review; the `tracing` candidate moved to 0017. Side task 0013 (educational Sage scripts) remains independent.
+Legacy references include 0013 (Sage), 0015-0022 (tooling, tracing, benchmarks, accelerators and reference backend), 0023-0025 (research), 0034/0035 (demo) and 0055 (linear regression). See [benchmarks](benchmarks.md) and [large-degree research](research/large-degree-bootstrap.md).
