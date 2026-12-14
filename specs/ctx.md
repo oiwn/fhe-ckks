@@ -37,7 +37,7 @@ Legacy review 0037 remains open for a [file-by-file review](research/file-review
 
 ## Next
 
-Round 3: `2wbv` (rustfft), `ckcw`. Research `di2v` (RNS rounding) is drafted.
+`2wbv` awaits acceptance. `ckcw` waits for an x86-64 Linux host. Research `di2v` (RNS rounding) is drafted.
 
 Live Pages still needs a check once the rename reaches `main` (closed with `w4qe` unverified). Retain the published package name. Wasm feasibility is `5jjo`, Anneal evaluation is `ckcw`.
 

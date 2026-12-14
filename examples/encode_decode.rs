@@ -12,7 +12,7 @@
 use std::f64::consts::{E, PI, SQRT_2};
 use std::sync::Arc;
 
-use rustfft::num_complex::Complex64;
+use num_complex::Complex64;
 use toy_heaan_ckks::PolyRing;
 use toy_heaan_ckks::ckks::Scale;
 use toy_heaan_ckks::ckks::encoding::ckks_encoder::CkksEncoder;

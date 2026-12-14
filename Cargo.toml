@@ -31,7 +31,6 @@ bench = false
 [dependencies]
 rand = "0.10"
 rand_distr = "0.6"
-rustfft = "6"
 comfy-table = "7.2.2"
 thiserror = "2"
 num-complex = "0.4"

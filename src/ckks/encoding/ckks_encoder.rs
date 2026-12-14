@@ -9,7 +9,7 @@
 //! it on decode (for RNS: per-prime residues and CRT), so neither direction
 //! is limited to i64.
 
-use rustfft::num_complex::Complex64;
+use num_complex::Complex64;
 
 use crate::PolyRing;
 use crate::ckks::Scale;
