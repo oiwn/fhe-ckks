@@ -1,5 +1,5 @@
 +++
-title = "Toy HEAAN-CKKS"
+title = "FHE-CKKS"
 description = "Experimental Rust framework for CKKS homomorphic encryption: compute on encrypted real numbers, with a formally verified arithmetic core."
 
 [extra]
@@ -98,6 +98,6 @@ title = "Established references"
 text = "Algorithms follow the CKKS paper, the FHE Textbook, OpenFHE and Lattigo. No external crypto library in the core math."
 +++
 
-Toy HEAAN-CKKS implements the whole CKKS scheme in plain Rust: encoding, keys, encryption, ciphertext arithmetic, rotations and **bootstrapping**, on top of a pluggable polynomial-ring backend. The core math uses no external crypto library, and its modular arithmetic is **formally verified**.
+FHE-CKKS implements the whole CKKS scheme in plain Rust: encoding, keys, encryption, ciphertext arithmetic, rotations and **bootstrapping**, on top of a pluggable polynomial-ring backend. The core math uses no external crypto library, and its modular arithmetic is **formally verified**.
 
-"Toy" means experimental status, not reduced functionality: the library goes all the way to bootstrapping. It is built to be read and learned from. The parameters used in the examples are below 128-bit security, and there is no security claim, so it is not production cryptography.
+The word `toy` in the published crate name `toy-heaan-ckks` signals that the library is experimental. The examples walk through each step of CKKS. The parameters used in the examples are below 128-bit security, and there is no security claim, so it is not production cryptography.
