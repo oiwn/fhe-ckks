@@ -9,6 +9,11 @@ Completed tasks, newest entry at the top, dated. `specdev task done` adds an ent
 - files touched / decisions locked
 -->
 
+## 2026-12-15 — Remove rustfft and import Complex64 directly from num-complex
+
+- Drop the rustfft dependency; the encoder, special FFT and encode_decode example import Complex64 from num-complex directly.
+- Task `2wbv`
+
 ## 2026-12-14 — Website art pass: ring torus, parallax, cypherpunk layer
 
 - Website art pass: ring torus with roots of unity, scroll parallax, glitch headline, cypherpunk layer and Voronoi glow, every effect behind a knob and reduced-motion guard.
