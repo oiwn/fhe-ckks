@@ -9,6 +9,16 @@ Completed tasks, newest entry at the top, dated. `specdev task done` adds an ent
 - files touched / decisions locked
 -->
 
+## 2026-12-22 — Interactive wasm execution demo
+
+- Interactive in-browser demo: an encrypted standard deviation of a random sensor day, explained step by step at N = 64, linked from the front-page hero and deployed with the site.
+- Task `bsyq`; source: operator request 2026-12-22
+
+## 2026-12-22 — Wasm feasibility
+
+- Wasm feasibility: fhe-ckks runs in the browser through wasm-bindgen bindings driven by plain TypeScript, with a local Zola demo page.
+- Task `5jjo`; source: operator 2026-12-11
+
 ## 2026-12-15 — Remove rustfft and import Complex64 directly from num-complex
 
 - Drop the rustfft dependency; the encoder, special FFT and encode_decode example import Complex64 from num-complex directly.

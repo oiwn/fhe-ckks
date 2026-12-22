@@ -35,6 +35,8 @@ Legacy review 0037 remains open for a [file-by-file review](research/file-review
 
 ## Next
 
+**Next:** confirm the first Pages deploy with the wasm demo (push to `main`).
+
 `ckcw` waits for an x86-64 Linux host. Research `di2v` (RNS rounding) is drafted.
 
 Live Pages verified at `oiwn.github.io/fhe-ckks` after the rename reached `main` (2026-12-15). Retain the published package name. Wasm feasibility is `5jjo`, Anneal evaluation is `ckcw`.

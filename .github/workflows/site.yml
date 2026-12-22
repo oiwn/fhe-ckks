@@ -1,13 +1,20 @@
 name: Website
 
-# Builds site/ with Zola and deploys it to GitHub Pages.
+# Builds the wasm demo (`just web-build`) and site/ with Zola, and deploys
+# both to GitHub Pages.
 # One-time setup: Settings > Pages > Source: GitHub Actions.
-# Locally: `just site-serve`.
+# Locally: `just web-serve`.
 on:
   push:
     branches: [main]
     paths:
       - "site/**"
+      - "web/**"
+      - "src/**"
+      - "examples/sensor_std_dev/contract.rs"
+      - "Cargo.toml"
+      - ".cargo/**"
+      - "Justfile"
       - ".github/workflows/site.yml"
   workflow_dispatch:
 
@@ -27,10 +34,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Zola
+      - name: Install Zola, just and wasm-bindgen
         uses: taiki-e/install-action@v2
         with:
-          tool: zola@0.23.6
+          # wasm-bindgen must equal the version pinned in web/Cargo.toml.
+          tool: zola@0.23.6,just,wasm-bindgen@0.2.130
+
+      # rust-toolchain.toml pins the toolchain; rustup installs it on first use.
+      - name: Add wasm target
+        run: rustup target add wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build wasm demo
+        run: just web-build
 
       - name: Build
         working-directory: site

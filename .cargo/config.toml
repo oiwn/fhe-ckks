@@ -1,0 +1,5 @@
+# The default wasm stack is 1 MB; N = 8192 needs 4 MB and overflows with
+# "memory access out of bounds" (specs/research/wasm.md). Lives at the repo
+# root so every cargo invocation (e.g. `just web-build`) picks it up.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=-zstack-size=8388608"]

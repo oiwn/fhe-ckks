@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{# Timing page: runs CKKS at N = 4096 in a worker and lists median times.
+   Scripts come from static/demo/ (`just web-build`), by absolute URL. #}
+{% block content %}
+<article class="demo py-8">
+  <h1 class="glow">{{ page.title }}</h1>
+  <p class="text-lg">
+    The live demo uses N = 64 so every value fits on screen. This page runs the
+    same library at a realistic size and measures each operation in your browser.
+  </p>
+
+  <dl class="stage__facts">
+    <dt>ring degree</dt><dd>N = 4096, 2048 slots</dd>
+    <dt>modulus</dt><dd>8 primes x 61 bits</dd>
+    <dt>scale</dt><dd>2^50</dd>
+    <dt>method</dt><dd>median of 5 runs, keygen and init measured once</dd>
+  </dl>
+
+  <div class="demo__controls">
+    <button class="button button--primary" id="timings-run" type="button">Run</button>
+    <span class="demo__status" id="timings-status" role="status">press Run to measure</span>
+  </div>
+
+  <article class="card stage">
+    <table class="demo__assets-table">
+      <thead><tr><th>operation</th><th>time</th></tr></thead>
+      <tbody id="timings-rows"></tbody>
+    </table>
+  </article>
+
+  <h2>Correctness</h2>
+  <p class="demo__hint">Random inputs in [-1, 1], one per slot. Each result is
+  decrypted and compared with the same math in plain f64.</p>
+  <div class="demo__cards" id="timings-checks"></div>
+
+  <noscript><p>This page needs JavaScript and WebAssembly.</p></noscript>
+  <p class="demo__hint">
+    Back to the <a href="{{ get_url(path='@/demo.md') }}">live demo</a>.
+    Native Rust is about 2-4x faster: 61-bit modular products need 128-bit
+    integers, which wasm emulates.
+  </p>
+</article>
+<script type="module" src="{{ get_url(path='demo/timings.js') | safe }}"></script>
+{% endblock %}
