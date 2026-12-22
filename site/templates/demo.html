@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{# Live demo: the page shell. Cards are rendered by static/demo/demo.js
+   from the wasm build (`just web-build`). #}
+{% block content %}
+<article class="demo py-8">
+  <h1 class="glow">{{ page.title }}</h1>
+  <p class="text-lg">
+    A sensor's day of temperature readings is encrypted in your browser, and its
+    standard deviation is computed on the ciphertext. Every step below shows what
+    the server holds and, for learning only, what it decrypts to.
+  </p>
+  <p class="hero__pipeline">
+    encrypt -> sum (rotations) -> mean -> center -> square -> variance -> sqrt (polynomial) -> decrypt
+  </p>
+
+  <p class="demo__banner">
+    <strong>Educational parameters.</strong> N = 64 keeps every value printable,
+    and it is <strong>not secure</strong>: real deployments use N = 16384 or more.
+    The arithmetic is exactly the real CKKS arithmetic. Everything runs locally;
+    nothing is sent anywhere.
+  </p>
+
+  <details class="demo__assets" id="demo-assets">
+    <summary>What your browser downloaded</summary>
+    <p>The whole CKKS library (keys, encoding, RNS-NTT arithmetic, Chebyshev
+    evaluation) is compiled into one wasm file and runs in a Web Worker.</p>
+  </details>
+
+  <p class="demo__hint">Long vectors are shortened with <code>....</code>; click one to see every value.</p>
+
+  <div class="demo__cards" id="demo-cards"></div>
+
+  {# After the cards and sticky to the bottom edge: the buttons stay under the
+     newest card while the page grows. #}
+  <div class="demo__controls">
+    <button class="button button--primary" id="demo-new" type="button">New random day</button>
+    <button class="button" id="demo-next" type="button" disabled>Next step</button>
+    <button class="button" id="demo-all" type="button" disabled>Run all</button>
+    <span class="demo__status" id="demo-status" role="status">loading...</span>
+  </div>
+
+  <noscript><p>This demo needs JavaScript and WebAssembly.</p></noscript>
+  <p class="demo__hint">
+    Timings at a realistic size (N = 4096): <a href="{{ get_url(path='@/timings.md') }}">timing page</a>.
+  </p>
+</article>
+{# No cachebust: demo.js exists only after `just web-build`, and a missing
+   cachebust file fails the whole Zola build. #}
+<script type="module" src="{{ get_url(path='demo/demo.js') | safe }}"></script>
+{% endblock %}

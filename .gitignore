@@ -3,6 +3,8 @@
 debug/
 target/
 tmp/
+# Wasm demo build output (`just web-build`)
+site/static/demo/
 pdfs/
 
 # AI

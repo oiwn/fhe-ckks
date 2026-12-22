@@ -31,7 +31,8 @@ bench = false
 [dependencies]
 rand = "0.10"
 rand_distr = "0.6"
-comfy-table = "7.2.2"
+# No `tty` feature: it pulls crossterm, which does not build for wasm32.
+comfy-table = { version = "7.2.2", default-features = false }
 thiserror = "2"
 num-complex = "0.4"
 num-bigint = "0.4.6"
@@ -39,6 +40,14 @@ num-bigint = "0.4.6"
 # checked by `cargo creusot`. LGPL-2.1-or-later (operator, 2026-12-11).
 creusot-std = { version = "0.16.0", default-features = false }
 num-traits = "0.2.19"
+
+[workspace]
+# `web/`: wasm-bindgen bindings for the browser demo (not published).
+members = [".", "web"]
+
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
+# rand pulls getrandom; the browser needs its JS entropy backend enabled.
+getrandom = { version = "0.4", features = ["wasm_js"] }
 
 [lints.rust]
 # `cargo kani` sets `cfg(kani)`; proof harnesses live behind it.

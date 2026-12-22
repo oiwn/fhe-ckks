@@ -13,7 +13,8 @@
       <span class="typewriter" style="--chars: {{ extra.pipeline | length }}" aria-hidden="true">{{ extra.pipeline }}</span>
     </p>
     <div class="flex flex-wrap gap-3 mt-8">
-      <a class="button button--primary" href="{{ get_url(path='@/getting-started.md') | safe }}">Get started</a>
+      <a class="button button--primary" href="{{ get_url(path='@/demo.md') | safe }}">Live demo</a>
+      <a class="button" href="{{ get_url(path='@/getting-started.md') | safe }}">Get started</a>
       <a class="button" href="{{ config.extra.repo_url }}">GitHub</a>
       <a class="button" href="{{ config.extra.docs_url }}">API docs</a>
     </div>

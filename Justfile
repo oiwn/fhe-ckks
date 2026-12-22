@@ -38,9 +38,43 @@ verify-creusot *flags:
 verify: verify-kani verify-creusot
 
 # Project website (Zola, compiles site/sass itself) with live reload:
-# `just site-serve` (port 1111) or `just site-serve 8080`
-site-serve port="1111":
+# `just site-serve` (port 1024) or `just site-serve 8080`
+site-serve port="1024":
     cd site && zola serve --port {{port}}
+
+# Wasm demo assets into site/static/demo (gitignored). The page itself is
+# site/content/demo.md (/demo/); its scripts and the timing page
+# (/demo/timings/) come from web/www. Needs wasm-bindgen-cli matching
+# Cargo.lock; the scripts are plain JS.
+web-build:
+    cargo build -p fhe-ckks-web --target wasm32-unknown-unknown --release
+    wasm-bindgen --target web --out-dir site/static/demo/pkg \
+        target/wasm32-unknown-unknown/release/fhe_ckks_web.wasm
+    mkdir -p site/static/demo
+    cp -R web/www/. site/static/demo/
+    just _web-assets-json
+
+# Writes site/static/demo/assets.json: raw and gzip sizes of what the demo
+# page downloads, shown in its "What your browser downloaded" panel.
+_web-assets-json:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd site/static/demo
+    entry() { printf '{"name":"%s","what":"%s","bytes":%d,"gzip":%d}' \
+        "$1" "$2" "$(wc -c < "$3")" "$(gzip -9c "$3" | wc -c)"; }
+    {
+        echo "["
+        entry fhe_ckks_web_bg.wasm "CKKS library + demo, compiled Rust" pkg/fhe_ckks_web_bg.wasm; echo ","
+        entry fhe_ckks_web.js "wasm-bindgen glue" pkg/fhe_ckks_web.js; echo ","
+        entry demo.js "page script" demo.js; echo ","
+        entry demo-worker.js "worker script" demo-worker.js
+        echo "]"
+    } > assets.json
+
+# Build the wasm demo, then serve the site with it:
+# http://127.0.0.1:1024/demo/
+web-serve port="1024": web-build
+    just site-serve {{port}}
 
 # Build the website into site/public (what the Pages workflow deploys)
 site-build:

@@ -1,7 +1,5 @@
 # Current Task Context: Publication review: architecture, code, docs
 
-Active task: 2wbv
-
 ## Plan
 
 - [x] Task 0005-remove-dead-code (dead modules, golden vectors, scripts).
@@ -37,8 +35,10 @@ Legacy review 0037 remains open for a [file-by-file review](research/file-review
 
 ## Next
 
-`2wbv` awaits acceptance. `ckcw` waits for an x86-64 Linux host. Research `di2v` (RNS rounding) is drafted.
+**Next:** confirm the first Pages deploy with the wasm demo (push to `main`).
 
-Live Pages still needs a check once the rename reaches `main` (closed with `w4qe` unverified). Retain the published package name. Wasm feasibility is `5jjo`, Anneal evaluation is `ckcw`.
+`ckcw` waits for an x86-64 Linux host. Research `di2v` (RNS rounding) is drafted.
+
+Live Pages verified at `oiwn.github.io/fhe-ckks` after the rename reached `main` (2026-12-15). Retain the published package name. Wasm feasibility is `5jjo`, Anneal evaluation is `ckcw`.
 
 Legacy references include 0013 (Sage), 0015-0022 (tooling, tracing, benchmarks, accelerators and reference backend), 0023-0025 (research), 0034/0035 (demo) and 0055 (linear regression). See [benchmarks](benchmarks.md) and [large-degree research](research/large-degree-bootstrap.md).

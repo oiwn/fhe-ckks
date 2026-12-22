@@ -1,0 +1,265 @@
+// =============================================================
+//  Live demo page (templates/demo.html, static/demo/demo.js).
+//  Colors come from the palette only.
+// =============================================================
+
+.demo { max-width: 60rem; }
+
+.demo__banner {
+  padding: 0.8rem 1rem;
+  border: 1px solid rgba($accent-3, 0.5);
+  border-left-width: 3px;
+  border-radius: $radius;
+  background: rgba($accent-3, 0.06);
+  font-size: 0.925rem;
+}
+
+.demo__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 1.5rem 0 0.25rem;
+  // Sits after the cards and sticks to the bottom edge, so the buttons stay
+  // next to the newest card.
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 0.75rem 0;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+
+  button {
+    cursor: pointer;
+    background: transparent;
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: default;
+      box-shadow: none;
+    }
+  }
+
+  .button--primary { background: rgba($accent, 0.12); }
+}
+
+.demo__status {
+  color: var(--dim);
+  font-family: $font-mono;
+  font-size: 0.85rem;
+}
+
+.demo__hint {
+  color: var(--dim);
+  font-size: 0.85rem;
+}
+
+.demo__cards {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+// ---- One stage ----
+.stage {
+  animation: stage-in $fade-in-duration ease-out both;
+
+  .stage__text {
+    margin: 0.5rem 0 0.9rem;
+    max-width: 48rem;
+  }
+}
+
+@keyframes stage-in {
+  from { opacity: 0; transform: translateY(0.6rem); }
+  to { opacity: 1; transform: none; }
+}
+
+.stage__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  align-items: baseline;
+
+  h3 { margin: 0 !important; }
+}
+
+.stage__step {
+  color: var(--dim);
+  font-family: $font-mono;
+  font-size: 0.8rem;
+}
+
+.stage__who {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-family: $font-mono;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  &--client {
+    border: 1px solid rgba($accent, 0.6);
+    color: var(--accent);
+  }
+
+  &--server {
+    border: 1px solid rgba($accent-2, 0.6);
+    color: var(--accent-2);
+  }
+}
+
+.stage__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+// Doubled class: `.badge` in main.scss comes later and would win.
+.badge.badge--time {
+  border-color: var(--border-strong);
+  color: var(--muted);
+}
+
+.stage__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2rem 1rem;
+  margin: 0 0 0.9rem;
+  font-size: 0.875rem;
+
+  dt { color: var(--dim); }
+
+  dd {
+    margin: 0;
+    color: var(--text);
+    font-family: $font-mono;
+  }
+}
+
+.stage__row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 16rem) 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.2rem 0;
+
+  @media (max-width: 40rem) { grid-template-columns: 1fr; gap: 0.1rem; }
+}
+
+.stage__label {
+  color: var(--dim);
+  font-size: 0.825rem;
+}
+
+.stage__box {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px dashed var(--border);
+  border-radius: $radius;
+  background: $code-bg;
+
+  h4 {
+    margin: 0 0 0.3rem;
+    color: var(--dim);
+    font-family: $font-mono;
+    font-size: 0.75rem;
+    font-weight: normal;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  &--server { border-color: rgba($accent-2, 0.4); }
+}
+
+// ---- Vectors ----
+.vec {
+  padding: 0 !important;
+  background: none !important;
+  color: var(--text) !important;
+  font-size: 0.8rem !important;
+  word-break: break-all;
+
+  &--toggle {
+    cursor: pointer;
+
+    &:hover { text-shadow: var(--glow); }
+  }
+
+  &--cipher { color: var(--accent-2) !important; }
+
+  &.is-good { color: var(--accent) !important; }
+
+  &.is-warn { color: var(--accent-3) !important; }
+}
+
+// ---- Charts ----
+.chart {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  height: auto;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.chart__axis { stroke: var(--border); }
+
+.chart__label,
+.chart__legend {
+  fill: var(--dim);
+  font-family: $font-mono;
+  font-size: 11px;
+}
+
+.chart__line {
+  fill: none;
+  stroke-width: 2;
+
+  &--a { stroke: var(--accent); }
+
+  &--b {
+    stroke: var(--accent-3);
+    stroke-dasharray: 5 4;
+  }
+}
+
+.chart__legend.chart__line--a { fill: var(--accent); stroke: none; }
+.chart__legend.chart__line--b { fill: var(--accent-3); stroke: none; }
+
+// New cards scroll to the top of the view; leave room above them.
+.stage { scroll-margin-top: 5rem; } // clears the sticky site header
+
+// A set such as {-1, 0, 1}, shown as a small block.
+code.set {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  margin: 0 0.15rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--panel-strong);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+// Asset sizes panel.
+.demo__assets {
+  margin: 1rem 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+
+  summary { cursor: pointer; color: var(--text); }
+  p { margin: 0.5rem 0; }
+}
+
+.demo__assets-table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  th, td { padding: 0.2rem 0.9rem 0.2rem 0; text-align: left; }
+  th { color: var(--dim); font-weight: normal; }
+  td:nth-child(3), td:nth-child(4) { font-variant-numeric: tabular-nums; }
+}
+
+.demo__assets-total td { border-top: 1px solid var(--border); color: var(--text); }
