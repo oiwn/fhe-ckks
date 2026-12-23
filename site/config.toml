@@ -7,7 +7,12 @@ description = "Experimental Rust framework for CKKS homomorphic encryption: comp
 # Zola compiles sass/main.scss -> main.css; no node or Tailwind needed.
 compile_sass = true
 generate_sitemap = true
-build_search_index = false
+# Search: a static JSON index (search_index.en.json) read by static/js/search.js.
+build_search_index = true
+
+[search]
+index_format = "fuse_json"
+include_description = true
 
 [markdown]
 smart_punctuation = false
@@ -20,6 +25,13 @@ theme = "nord"
 repo_url = "https://github.com/oiwn/fhe-ckks"
 docs_url = "https://docs.rs/toy-heaan-ckks"
 crate_url = "https://crates.io/crates/toy-heaan-ckks"
+
+# Google Tag Manager container ("GTM-...") or GA4 measurement id ("G-...").
+# Empty: no tag. The tag is added only by `zola build` (the deploy), never by
+# `zola serve`.
+ga_id = "GTM-TLG3XNVG"
+# Google Search Console "HTML tag" verification code (content="..."). Empty: no tag.
+gsc_verification = "pPCsLumoTn9EG9W5RVe-RW4TyYi8qeSxSPMoteIRutA"
 
 # Ring figure geometry (backdrop torus in sass/_figure.scss).
 ring_meridians = 24
