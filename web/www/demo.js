@@ -22,10 +22,31 @@ const STAGES = {
   keys: {
     title: "Generate keys",
     who: "client",
-    text: `The secret key <code>s</code> is a small polynomial with coefficients
-      in <code class="set">{-1, 0, 1}</code>. It never leaves the browser. The public key encrypts, the
-      relinearization key shrinks products back, and rotation keys shift slots.
-      The server gets those three kinds, never <code>s</code>.`,
+    text: `All keys are polynomials of degree &lt; 64 with coefficients mod
+      <code>Q</code>, where <code>Q = q0 * q1 * ... * q8</code> is the product
+      of the primes listed below.
+      <span class="why"><strong>1. Secret key s</strong> (stays in this browser)
+s = small random polynomial, coefficients in {-1, 0, 1}
+    (64 of 64 printed below as "secret key s")</span>
+      <span class="why"><strong>2. Public key pk = (b, a)</strong> (given to anyone)
+a = uniformly random polynomial mod Q        (printed below as "a")
+e = small noise, Gaussian with std 1.8       (fresh, then thrown away)
+b = -a*s + e  mod Q                          (printed below as "b")</span>
+      <strong>Why it is safe:</strong> <code>a</code> and <code>b</code> both look like
+      huge random numbers (compare the vectors below). Recovering <code>s</code>
+      from <code>(b, a)</code> means solving "noisy linear equations"
+      (Ring-LWE), believed hard at real sizes. Only with <code>s</code> does
+      <code>b + a*s</code> collapse to the tiny <code>e</code>: the third vector
+      below shows that check.
+      <span class="why"><strong>3. How the public key encrypts</strong> a message m
+pick small random u, small noises e0, e1
+c0 = b*u + e0 + m
+c1 = a*u + e1
+decrypt: c0 + c1*s = m + (e*u + e0 + e1*s) = m + small noise</span>
+      <span class="why"><strong>4. Evaluation keys</strong> (given to the server)
+relinearization key: encrypts s^2 under s, used after each ciphertext product
+rotation keys: encrypt s(X^(5^k)) under s, one per shift k = 1, 2, 4, 8, 16</span>
+      The server gets the public and evaluation keys, never <code>s</code>.`,
   },
   encode: {
     title: "Encode 32 numbers into one polynomial",
@@ -46,17 +67,41 @@ const STAGES = {
   sum: {
     title: "Sum all readings with rotations",
     who: "server",
-    text: `To add the slots without decrypting, the server rotates the
-      ciphertext and adds it to itself. After rotating by 1, 2, 4, 8 and 16,
-      every slot holds the sum of all 32 readings: 5 rotations instead of 31
-      additions. Rotations spend no levels.`,
+    text: `<strong>Goal:</strong> the mean is <code>(x0 + x1 + ... + x31) / 32</code>,
+      so first the server needs the sum of all 32 readings.
+      <span class="why"><strong>Why rotations?</strong>
+The 32 readings sit in ONE ciphertext, one reading per slot:
+    slots = [x0, x1, x2, ..., x31]
+Adding ciphertexts adds slot i to slot i only. The server cannot read
+or pick a slot (it is encrypted). A rotation shifts ALL slots at once:
+    rot(slots, 1) = [x1, x2, ..., x31, x0]
+so "slots + rot(slots, 1)" puts x0+x1 in slot 0, x1+x2 in slot 1, ...
+That is the only way to bring different readings into the same slot.</span>
+      <span class="why"><strong>How 5 rotations sum 32 slots</strong> (each step doubles)
+step 1: acc = x   + rot(x,   1)  slot 0 = x0+x1               2 readings
+step 2: acc = acc + rot(acc, 2)  slot 0 = (x0+x1)+(x2+x3)     4
+step 3: acc = acc + rot(acc, 4)  slot 0 = x0+..+x7            8
+step 4: acc = acc + rot(acc, 8)  slot 0 = x0+..+x15          16
+step 5: acc = acc + rot(acc, 16) slot 0 = x0+..+x31          32 = all
+Every slot ends with the same total (wrap-around), so 5 = log2(32)
+rotations replace 31 additions.</span>
+      Below: the real decrypted slots after each step (watch slot 0 grow
+      about 2x each time), then the final ciphertext. On the polynomial, a
+      rotation by <code>k</code> is the map <code>X -> X^(5^k)</code>; its
+      rotation key turns the result back into a ciphertext under
+      <code>s</code>. Rotations and additions spend no levels.`,
   },
   mean: {
     title: "Mean: multiply by 1/32",
     who: "server",
-    text: `Multiplying by the encoded constant 1/32 puts the result at scale
-      <code>2^122</code>. A rescale divides by the last prime and drops it:
-      one level spent, scale back near <code>2^61</code>.`,
+    text: `<code>mean = (1/32) * sum x_i</code>. CKKS has no division: it can
+      only add and multiply. Dividing by a known number is multiplying by its
+      inverse, so the server encodes the plain constant <code>1/32</code> and
+      multiplies every slot by it. Both factors carry the scale
+      <code>2^61</code>, so the product sits at <code>2^122</code>. A rescale
+      divides by the last prime (about <code>2^61</code>) and drops it: one
+      level spent, scale back near <code>2^61</code>. Every slot now holds
+      the mean.`,
   },
   center: {
     title: "Center: subtract the mean",
@@ -201,6 +246,23 @@ function labelled(label, child) {
   return row;
 }
 
+// RNS primes q_0 .. q_k, sent by the keys stage. A ciphertext at level L uses
+// the first L; each rescale drops the last one (struck through).
+let primes = [];
+
+function primesEl(inUse) {
+  const row = el("div", "primes");
+  row.append(el("span", "stage__label", `primes (${inUse} of ${primes.length} in use)`));
+  const list = el("div", "primes__list");
+  primes.forEach((p, i) => {
+    const chip = el("code", `primes__chip${i < inUse ? "" : " is-dropped"}`, `q${i} = ${p}`);
+    chip.title = i < inUse ? "still in the modulus" : "dropped by a rescale or mod switch";
+    list.append(chip);
+  });
+  row.append(list);
+  return row;
+}
+
 function renderStage(snap, ms, index, total) {
   const meta = STAGES[snap.id];
   const card = el("article", "card stage");
@@ -227,6 +289,11 @@ function renderStage(snap, ms, index, total) {
     const dl = el("dl", "stage__facts");
     for (const f of snap.facts) dl.append(el("dt", "", f.label), el("dd", "", f.value));
     card.append(dl);
+  }
+
+  if (snap.primes) primes = snap.primes;
+  if (primes.length && (snap.id === "keys" || snap.level !== undefined)) {
+    card.append(primesEl(snap.id === "keys" ? primes.length : snap.level));
   }
 
   const vectors = snap.vectors.filter((v) => !v.label.startsWith("chart"));
@@ -311,7 +378,9 @@ function showMemory(bytes) {
 showAssets();
 
 // ---- Worker plumbing ----
-const worker = new Worker(new URL("./demo-worker.js", import.meta.url), { type: "module" });
+// The page's ?v= build stamp is passed on, so a stale worker is not reused.
+const version = new URL(import.meta.url).search;
+const worker = new Worker(new URL(`./demo-worker.js${version}`, import.meta.url), { type: "module" });
 let total = 0;
 let index = 0;
 let runAll = false;

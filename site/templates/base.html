@@ -44,6 +44,29 @@
   <link rel="icon" type="image/svg+xml" href="{{ get_url(path='favicon.svg') | safe }}">
   <meta name="theme-color" content="#04070d">
   <link rel="stylesheet" href="{{ get_url(path='main.css', cachebust=true) | safe }}">
+
+  {%- if config.extra.gsc_verification %}
+  <meta name="google-site-verification" content="{{ config.extra.gsc_verification }}">
+  {%- endif %}
+  {#- ga_id is either a Tag Manager container (GTM-...; the GA4 tag is set up
+      inside Tag Manager) or a GA4 measurement id (G-...; loaded directly). #}
+  {%- if config.extra.ga_id and config.mode == "build" %}
+  {%- if "GTM-" in config.extra.ga_id %}
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+  </script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id={{ config.extra.ga_id }}"></script>
+  {%- else %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ config.extra.ga_id }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag("js", new Date());
+    gtag("config", "{{ config.extra.ga_id }}");
+  </script>
+  {%- endif %}
+  {%- endif %}
 </head>
 
 <body>
@@ -56,6 +79,12 @@
         <a href="{{ get_url(path='/') | safe }}"{% if cur == "/" %} class="is-active" aria-current="page"{% endif %}>Home</a>
         <a href="{{ get_url(path='@/getting-started.md') | safe }}"{% if cur == "/getting-started/" %} class="is-active" aria-current="page"{% endif %}>Getting started</a>
         <a href="{{ config.extra.repo_url }}">GitHub</a>
+        <div class="search" role="search">
+          <input class="search__input" id="search-input" type="search"
+                 placeholder="Search" aria-label="Search the site" autocomplete="off"
+                 data-index="{{ get_url(path='search_index.en.json') | safe }}">
+          <ul class="search__results" id="search-results" hidden></ul>
+        </div>
       </div>
     </nav>
   </header>
@@ -67,7 +96,8 @@
   <div class="hazard container" aria-hidden="true"></div>
   <footer class="site-footer">
     <div class="container flex flex-wrap justify-between gap-4">
-      <span>FHE-CKKS - experimental, not production cryptography. MIT license.</span>
+      <span>FHE-CKKS - experimental, not production cryptography. MIT license.
+        {%- if config.extra.ga_id %} Page views are counted with Google Analytics.{% endif %}</span>
       <span class="flex gap-4">
         <a href="{{ config.extra.repo_url }}">GitHub</a>
         <a href="{{ config.extra.docs_url }}">docs.rs</a>
@@ -77,5 +107,6 @@
   </footer>
 
   <script src="{{ get_url(path='js/site.js', cachebust=true) | safe }}" defer></script>
+  <script src="{{ get_url(path='js/search.js', cachebust=true) | safe }}" defer></script>
 </body>
 </html>

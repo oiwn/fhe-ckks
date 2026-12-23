@@ -242,6 +242,72 @@ code.set {
   font-weight: 600;
 }
 
+// A formula block inside a card's explanation.
+.formula {
+  display: block;
+  white-space: pre;
+  overflow-x: auto;
+  margin: 0.6rem 0;
+  padding: 0.5rem 0.8rem;
+  border-left: 2px solid var(--accent);
+  background: var(--panel-strong);
+  color: var(--text);
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+}
+
+// A highlighted explanation block: "why" and step-by-step tables.
+.why {
+  display: block;
+  white-space: pre;
+  overflow-x: auto;
+  margin: 0.8rem 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent-2);
+  border-radius: 4px;
+  background: var(--panel-strong);
+  color: var(--text);
+  font-family: ui-monospace, monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+
+  strong {
+    color: var(--accent-2);
+    font-family: inherit;
+  }
+}
+
+// RNS primes of a card: in use, or struck through once dropped.
+.primes {
+  margin: 0.4rem 0 0.8rem;
+
+  .primes__list { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.3rem; }
+}
+
+.primes__chip {
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  font-size: 0.75rem;
+  color: var(--accent);
+
+  &.is-dropped {
+    color: var(--dim);
+    border-color: var(--border);
+    text-decoration: line-through;
+  }
+}
+
+// Intro: what the standard deviation is.
+.demo__intro {
+  margin: 1rem 0;
+
+  h2 { margin-bottom: 0.4rem; }
+  ol { margin: 0.4rem 0 0 1.2rem; }
+  li { margin: 0.15rem 0; }
+}
+
 // Asset sizes panel.
 .demo__assets {
   margin: 1rem 0;

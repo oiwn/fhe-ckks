@@ -79,6 +79,9 @@ struct Snapshot {
     /// The same quantity in plain f64.
     expected: Option<Vec<f64>>,
     max_error: Option<f64>,
+    /// The RNS primes `q_0 ..`, as decimal strings (u64 does not fit a JS
+    /// number). Sent once, by the keys stage.
+    primes: Option<Vec<String>>,
     vectors: Vec<Named>,
     facts: Vec<Fact>,
     done: bool,
@@ -364,9 +367,25 @@ impl StdDevDemo {
         let offsets = required_rotation_offsets(READINGS);
 
         let mut snap = Snapshot::new("keys");
+        snap.primes =
+            Some(self.basis.moduli().iter().map(u64::to_string).collect());
         snap.vector(
             "secret key s (coefficients)",
             secret.poly.to_centered_f64().to_vec(),
+        );
+        // The public key itself, and the check b + a*s = e that only the
+        // owner of s can do: it shows the hidden small noise.
+        let mut noise = public.a.clone();
+        noise *= &secret.poly;
+        noise += &public.b;
+        snap.vector(
+            "a (uniform random mod Q)",
+            public.a.to_centered_f64().to_vec(),
+        );
+        snap.vector("b = -a*s + e mod Q", public.b.to_centered_f64().to_vec());
+        snap.vector(
+            "b + a*s = e (needs s: small noise)",
+            noise.to_centered_f64().to_vec(),
         );
         snap.fact("ring", format!("Z_Q[X]/(X^{N} + 1), {} slots", N / 2));
         snap.fact(
@@ -465,10 +484,17 @@ impl StdDevDemo {
             );
             acc = acc.add(&acc.rotate(&key)).map_err(js_err)?;
             window *= 2;
-            snap.vector(
-                format!("rotate by {offset}, add: windows of {window}"),
-                self.decrypt(&acc)?,
-            );
+            let last = window - 1;
+            let label = if window == READINGS {
+                format!("+ rot {offset}: every slot = sum of all {READINGS}")
+            } else if window == 2 {
+                format!("+ rot {offset}: slot 0 = x0+x1 (2 readings)")
+            } else {
+                format!(
+                    "+ rot {offset}: slot 0 = x0+..+x{last} ({window} readings)"
+                )
+            };
+            snap.vector(label, self.decrypt(&acc)?);
         }
         let total: f64 = self.normalized.iter().sum();
         self.show_ct(&mut snap, &acc, Self::every_slot(total))?;

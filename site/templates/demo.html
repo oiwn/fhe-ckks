@@ -14,6 +14,28 @@
     encrypt -> sum (rotations) -> mean -> center -> square -> variance -> sqrt (polynomial) -> decrypt
   </p>
 
+  <section class="card demo__intro">
+    <h2>What is computed: the standard deviation</h2>
+    <p>
+      The standard deviation (std) says how far values typically sit from their
+      average. For a sensor's day it is how much the temperature swings: a
+      std of 1 degC is a flat, cloudy day; 6 degC is a cold night and a hot
+      afternoon. For n readings <code>x_0 .. x_(n-1)</code>:
+    </p>
+    <span class="formula">mean = (1/n) * sum x_i
+variance = (1/n) * sum (x_i - mean)^2
+std = sqrt(variance)</span>
+    <p>The steps below compute exactly this, on encrypted data, with n = 32:</p>
+    <ol>
+      <li><strong>sum</strong>: <code>sum x_i</code> with 5 rotations</li>
+      <li><strong>mean</strong>: multiply by <code>1/32</code></li>
+      <li><strong>center</strong>: <code>x_i - mean</code> in every slot</li>
+      <li><strong>square</strong>: <code>(x_i - mean)^2</code></li>
+      <li><strong>variance</strong>: sum the squares again, multiply by <code>1/32</code></li>
+      <li><strong>sqrt</strong>: a polynomial that approximates the square root</li>
+    </ol>
+  </section>
+
   <p class="demo__banner">
     <strong>Educational parameters.</strong> N = 64 keeps every value printable,
     and it is <strong>not secure</strong>: real deployments use N = 16384 or more.
@@ -45,7 +67,8 @@
     Timings at a realistic size (N = 4096): <a href="{{ get_url(path='@/timings.md') }}">timing page</a>.
   </p>
 </article>
-{# No cachebust: demo.js exists only after `just web-build`, and a missing
-   cachebust file fails the whole Zola build. #}
-<script type="module" src="{{ get_url(path='demo/demo.js') | safe }}"></script>
+{# Not get_url's cachebust: demo.js exists only after `just web-build`, and a
+   missing cachebust file fails the whole Zola build. A build timestamp in the
+   query busts the cache instead; demo.js passes it on to its worker. #}
+<script type="module" src="{{ get_url(path='demo/demo.js') | safe }}?v={{ now(timestamp=true) }}"></script>
 {% endblock %}
