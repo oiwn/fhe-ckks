@@ -78,14 +78,7 @@
       <div class="site-nav__links flex">
         <a href="{{ get_url(path='/') | safe }}"{% if cur == "/" %} class="is-active" aria-current="page"{% endif %}>Home</a>
         <a href="{{ get_url(path='@/getting-started.md') | safe }}"{% if cur == "/getting-started/" %} class="is-active" aria-current="page"{% endif %}>Getting started</a>
-        <a href="{{ config.extra.repo_url }}">GitHub</a>
-        <div class="search" role="search">
-          <input class="search__input" id="search-input" type="search"
-                 placeholder="Search" aria-label="Search the site" autocomplete="off"
-                 data-index="{{ get_url(path='search_index.en.json') | safe }}">
-          <ul class="search__results" id="search-results" hidden></ul>
-        </div>
-      </div>
+        <a href="{{ config.extra.repo_url }}">GitHub</a>      </div>
     </nav>
   </header>
 
@@ -106,7 +99,5 @@
     </div>
   </footer>
 
-  <script src="{{ get_url(path='js/site.js', cachebust=true) | safe }}" defer></script>
-  <script src="{{ get_url(path='js/search.js', cachebust=true) | safe }}" defer></script>
-</body>
+  <script src="{{ get_url(path='js/site.js', cachebust=true) | safe }}" defer></script></body>
 </html>

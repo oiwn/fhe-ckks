@@ -7,12 +7,7 @@ description = "Experimental Rust framework for CKKS homomorphic encryption: comp
 # Zola compiles sass/main.scss -> main.css; no node or Tailwind needed.
 compile_sass = true
 generate_sitemap = true
-# Search: a static JSON index (search_index.en.json) read by static/js/search.js.
-build_search_index = true
-
-[search]
-index_format = "fuse_json"
-include_description = true
+build_search_index = false
 
 [markdown]
 smart_punctuation = false

@@ -9,6 +9,11 @@ Completed tasks, newest entry at the top, dated. `specdev task done` adds an ent
 - files touched / decisions locked
 -->
 
+## 2026-12-24 — Demo explanations, primes, analytics and search
+
+- Demo explains std, public key, rotations and the 1/32 mean, shows the RNS primes per step; the site gains Google Tag Manager and Search Console tags.
+- Task `iwli`
+
 ## 2026-12-22 — Interactive wasm execution demo
 
 - Interactive in-browser demo: an encrypted standard deviation of a random sensor day, explained step by step at N = 64, linked from the front-page hero and deployed with the site.
